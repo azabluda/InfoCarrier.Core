@@ -208,6 +208,12 @@ official suite. The dated results below identify their tested scope.
 
 ## CI parallelization and remaining follow-up
 
+November 28 amendment: the owner approved collecting coverage in the existing Build & Test jobs.
+Functional and Cosmos still run independently. Transport coverage now comes from Fast gate,
+independently of Cosmos, and engineering tests run there once without a product-coverage collector.
+The separate Coverage execution below describes the earlier setup.
+The [pipeline review](ci-pipeline-review.md#implementation-update-november-28-2026) records implementation and acceptance status.
+
 The owner moved CI parallelization ahead of the next adoption batch. The earlier plan placed
 Testcontainers after adoption; on November 20 its implementation moved earlier to give batches fresh containers.
 
