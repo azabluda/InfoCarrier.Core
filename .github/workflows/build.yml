@@ -139,7 +139,11 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-raw-transport
-          path: artifacts/coverage/raw
+          # TRX logging also copies collector files into its attachment tree.
+          # Merge only the original, one-directory-deep report from this execution.
+          path: |
+            artifacts/coverage/raw/*/coverage.cobertura.xml
+            artifacts/coverage/raw/transport.trx
           if-no-files-found: error
 
       # Phase 2 of M8. Publishes the Blazor client trimmed and gates on the DIRECTION of this
@@ -181,7 +185,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-raw-functional
-          path: artifacts/test-results/**/coverage.cobertura.xml
+          path: artifacts/test-results/*/coverage.cobertura.xml
           if-no-files-found: error
       - name: Upload functional results
         if: always()
@@ -221,7 +225,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-raw-cosmos
-          path: artifacts/test-results/**/coverage.cobertura.xml
+          path: artifacts/test-results/*/coverage.cobertura.xml
           if-no-files-found: error
       - name: Upload Cosmos emulator logs
         if: always()

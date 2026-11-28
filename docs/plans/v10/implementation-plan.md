@@ -879,10 +879,13 @@ and ranks cancellation, consolidation, and caching proposals. No workflow gate c
       builds, remove duplicate smoke selections, and collect functional, Cosmos, and transport
       coverage in their existing jobs. Keep required check names and report publication scope.
       Remove the separate Coverage workflow. Engineering tests remain in Fast gate.
-- [ ] **CIR3. Validate the combined pipeline in GitHub Actions.** Compare instrumented and plain
+- [x] **CIR3. Validate the combined pipeline in GitHub Actions.** Compare instrumented and plain
       executions on the same revision, inspect complete coverage artifacts and report publication,
-      and test cancellation with two updates to one pull request. Remove temporary controls and
-      review final normal and applicable slow runs before owner merge review.
+      and test cancellation with two updates to one pull request. All test outcomes match;
+      merged line outcomes match the raw union and main baseline. Remove temporary controls and
+      exclude duplicated coverage attachments from the raw merge inputs.
+- [ ] **CIR4. Complete owner review.** Review the final hosted validation and approve or reject
+      the pull request. Slow-comparison scheduling and release-check changes remain separate decisions.
 
 ## Branches that outlive their pull request
 

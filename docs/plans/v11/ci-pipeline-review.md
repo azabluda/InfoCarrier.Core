@@ -673,10 +673,42 @@ The required check names and existing report publication scope remain the same.
 Pushes, manual runs, and merge groups have independent cancellation groups.
 Only a newer update to the same pull request cancels an older build.
 
-Hosted acceptance is pending.
-A temporary control workflow runs the same suites without coverage on the same revision.
-Compare their test outcomes and inspect all three coverage files before accepting the combined design.
-Remove that temporary workflow after the comparison.
+Hosted acceptance passed on merge revision `61ba63838eefc64113dbeb9a0fbbdf96a98032e2`.
+The [combined run](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46186564727)
+and [temporary control run](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46186564841)
+used that same revision.
+Every test name and outcome matched between executions with and without coverage recording.
+
+| Suite | Passed | Failed | Total | Outcome differences |
+|---|---:|---:|---:|---:|
+| Functional, each mode | 30,377 | 0 | 30,614 | 0 |
+| Cosmos, each mode | 5,400 | 0 | 6,040 | 0 |
+| Transport, each mode | 428 | 0 | 428 | 0 |
+
+The test counters come directly from each result file.
+The combined report contains the same three product assemblies and 165 source files as the main baseline.
+It reports 10,426 coverable lines and 9,974 covered lines.
+Every line's covered or uncovered state matches both the raw-input union and the main baseline.
+The [coverage comment](https://github.com/azabluda/InfoCarrier.Core/pull/294#issuecomment-7245562149)
+found the existing main baseline and published the comparison successfully.
+
+The functional test step took 1,090 seconds with coverage and 962 seconds without it.
+Cosmos took 711 seconds with coverage and 805 seconds without it.
+Transport took 19 seconds with coverage and 21 seconds without it.
+These are single-run observations on separate hosted computers, not a general performance guarantee.
+Combining runs removes repeated execution, but coverage recording can delay a required test result.
+
+The cancellation trial also passed.
+[Build 46186471331](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46186471331)
+stopped its long-running jobs after the newer pull-request update started.
+Its combined result correctly rejected cancelled workers, and the replacement run passed.
+
+The temporary control workflow is removed from the final configuration.
+Raw uploads select the original coverage file from each execution.
+This avoids merging the identical copies that test-result logging adds under its attachment directories.
+Specification artifacts keep their existing attachments.
+The final cleanup revision must also pass its normal workflow checks before owner review.
+The pull request records that final result.
 
 Slow-comparison automation remains a separate proposal.
 For example, an automatic comparison could report an extra database command while the normal result tests pass.
@@ -689,6 +721,9 @@ The existing manual triggers and required merge checks are unchanged.
 The proposed automatic comparison would still report failure when it finds an unexplained difference.
 Optional means that GitHub does not require this check for merging.
 It does not mean that the workflow hides failures with an unconditional success result.
+An optional failed comparison can still give the pull request a red status icon.
+GitHub can allow merging because the required checks passed, while the comparison remains visibly failed.
+Do not use an unconditional success result to hide an unexplained difference.
 
 | Example finding | What to do | What blocks merging automatically |
 |---|---|---|
