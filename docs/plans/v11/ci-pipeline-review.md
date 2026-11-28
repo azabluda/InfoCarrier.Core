@@ -686,4 +686,21 @@ An accepted difference needs an explained test reason.
 Do not automatically accept differences or change expected output to make the report pass.
 The existing manual triggers and required merge checks are unchanged.
 
+The proposed automatic comparison would still report failure when it finds an unexplained difference.
+Optional means that GitHub does not require this check for merging.
+It does not mean that the workflow hides failures with an unconditional success result.
+
+| Example finding | What to do | What blocks merging automatically |
+|---|---|---|
+| Normal tests return the wrong customer. | Fix the result regression. | The existing required test check. |
+| Both paths return the correct customer, but InfoCarrier issues an extra database command. | Read the comparison, determine whether the command is necessary, and fix a confirmed defect. | The comparison remains optional; the finding still needs review before owner merge approval. |
+| A documented intentional difference appears. | Check that its typed test reason explains the actual difference. | An already explained difference can pass comparison. No new required check is introduced. |
+| Source checkout fails before testing starts. | Correct or retry the setup failure. | This does not establish a product regression. The ordinary required checks still apply. |
+
+For automatic scheduling, select relevant stores after query-related changes.
+Shared query, serialization, model, or provider-dependency changes should select all applicable stores.
+Keep exact-revision manual runs for investigation.
+Review the comparisons for the final source revision before completing a pull request.
+Changing these triggers remains a proposal, outside the approved cancellation and coverage consolidation.
+
 The release-check discrepancy also remains a separate decision.
