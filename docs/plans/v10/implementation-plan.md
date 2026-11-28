@@ -865,6 +865,25 @@ raw/merged report checks, file decisions, earlier decision rechecks and bounded 
       or direct cancellation, while retaining server-observation and query-count assertions.
       Verify three identical focused coverage runs and replacement/streaming controls.
 
+## CI pipeline review
+
+Owner-selected [issue #290](https://github.com/azabluda/InfoCarrier.Core/issues/290), November 28, 2026.
+The [dated review](../v11/ci-pipeline-review.md) inventories all workflows and service-managed entries,
+records recent run/step timings and failure evidence, checks protection and publication boundaries,
+and ranks cancellation, consolidation, and caching proposals. No workflow gate changed during the review.
+
+- [x] **CIR1. Review pipeline duplication and gate effectiveness.** Inspect complete recent run metadata
+      and job records, distinguish repeated execution from unique checks, assess observed fast-gate
+      detection, and record costs, uncertainties, tradeoffs, and validation criteria before changing gates.
+- [x] **CIR2. Combine normal testing and coverage recording.** Cancel only superseded pull-request
+      builds, remove duplicate smoke selections, and collect functional, Cosmos, and transport
+      coverage in their existing jobs. Keep required check names and report publication scope.
+      Remove the separate Coverage workflow. Engineering tests remain in Fast gate.
+- [ ] **CIR3. Validate the combined pipeline in GitHub Actions.** Compare instrumented and plain
+      executions on the same revision, inspect complete coverage artifacts and report publication,
+      and test cancellation with two updates to one pull request. Remove temporary controls and
+      review final normal and applicable slow runs before owner merge review.
+
 ## Branches that outlive their pull request
 
 **A branch that survives a merge is a branch nobody records, and until 2026-09-20 none of these

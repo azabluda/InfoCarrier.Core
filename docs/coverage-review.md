@@ -6,7 +6,12 @@ generated entry points, and ownership before proposing removal or design changes
 
 ## Reports
 
-The workflow collects Cobertura once. ReportGenerator supplies the downloadable `coverage-report`
+Build & Test collects Cobertura during its normal functional, Cosmos, and transport test runs.
+Those jobs run independently; a Cosmos failure does not prevent transport testing.
+Engineering tests run once in Fast gate and do not collect an empty product-coverage report.
+The coverage report waits for all three input jobs and requires them to succeed.
+It runs for main pushes and pull requests targeting main, matching the former Coverage workflow's scope.
+ReportGenerator supplies the downloadable `coverage-report`
 artifact with full source, line, and branch detail. Octocov supplies patch coverage, affected-file
 comparisons, a workflow summary, and one updated pull-request comment. Its comparison viewer uses
 GitHub artifacts through `viewer: artifact`; no octocov.dev account or external report host is used.

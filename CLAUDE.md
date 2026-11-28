@@ -302,6 +302,13 @@ measurement is specifically the deliverable; they are not the default pre-push g
 Behaviour, trimming, and package compatibility are separate checks. Native AOT remains unsupported;
 a successful trim ratchet does not establish Native AOT support.
 
+**Build & Test collects coverage during the normal functional, Cosmos, and transport executions.**
+There is no second full-suite Coverage workflow. Functional and Cosmos workers stay independent;
+transport and engineering tests remain in Fast gate. The coverage report waits for those three jobs
+and runs for main pushes and pull requests targeting main. Keep all three raw product-coverage
+inputs, specification result files, override reasons, existing required check names, and fork reports.
+Only newer updates to the same pull request cancel an earlier build; pushes and manual runs stay independent.
+
 **The pack gate runs on the PR too.** Package validation compares the assembly with the last
 published stable, which `PackageValidationBaselineVersion` in `Directory.Build.props` names, and
 `docs/versioning.md` says when it moves. This said "the published `10.0.0`" until 2026-09-22, after
