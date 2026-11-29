@@ -6,25 +6,6 @@ on:
   pull_request:
     branches: [main, 'release/**']
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
-    paths:
-      - 'src/**'
-      - 'test/InfoCarrier.Core.FunctionalTests/**'
-      - 'test/InfoCarrier.Core.CosmosTests/**'
-      - 'test/InfoCarrier.Core.TestUtilities/**'
-      - 'Directory.*.props'
-      - 'Directory.*.targets'
-      - 'global.json'
-      - 'NuGet.Config'
-      - 'NuGet.config'
-      - 'nuget.config'
-      - '.github/workflows/slow-comparison.yml'
-      - '!**/*.md'
-      - '!**/*.png'
-      - '!**/*.jpg'
-      - '!**/*.jpeg'
-      - '!**/*.gif'
-      - '!**/*.ico'
-      - '!**/*.svg'
   workflow_dispatch:
     inputs:
       suite:

@@ -742,10 +742,10 @@ The release-check discrepancy also remains a separate decision.
 
 ## Slow-comparison scheduling update, November 29, 2026
 
-The owner approved automatic comparisons after relevant pull requests become ready for review.
+The owner approved automatic comparisons after all pull requests become ready for review.
 SQLite, Firebird, and Cosmos run on separate computers, alongside normal validation.
-Relevant changes include product code, specification tests, shared test infrastructure, dependencies,
-and the comparison workflow itself. Documentation and artwork alone do not select a pull request.
+This applies to requests targeting main or release branches, regardless of which files change.
+There are no file filters. The owner accepts extra runs to avoid maintaining a path list.
 
 Draft pull requests use manual comparisons only.
 Opening or reopening a ready request, marking a draft ready, or updating a ready request selects all three stores.
@@ -755,10 +755,8 @@ Manual requests keep their existing store and exact-revision choices and do not 
 Main pushes and nightly schedules do not start comparisons.
 
 For example, marking a serializer-change request ready starts all three stores.
-Opening a documentation-only request starts none.
-The file filter examines the whole pull-request diff.
-A later documentation-only commit on the serializer request can therefore start another comparison.
-This uses GitHub's existing filtering rather than adding a separate change-classification program.
+Marking a documentation-only request ready also starts all three stores.
+Both use the same schedule and cancellation rules.
 
 Unexpected differences remain visibly failed.
 The comparison jobs are still absent from the required merge checks.

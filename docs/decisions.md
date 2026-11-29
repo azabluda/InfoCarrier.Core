@@ -1571,15 +1571,14 @@ The optional GitHub workflow can select Cosmos separately or run all three store
 
 ### Amendment 2026-11-29: automatic comparisons for ready pull requests
 
-The owner approved automatic comparisons for relevant pull requests once they are ready for review.
+The owner approved automatic comparisons for all pull requests once they are ready for review.
 This changes decision 5's original manual-only scheduling boundary. It does not change normal test
-semantics or add a required merge check. SQLite, Firebird, and Cosmos run independently after relevant
-product, specification, shared test infrastructure, dependency, or comparison-workflow changes.
+semantics or add a required merge check. SQLite, Firebird, and Cosmos run independently for requests
+targeting main or release branches, regardless of which files change.
 New updates replace older automatic runs. Returning a request to draft cancels active comparisons.
 Drafts retain manual execution, as do investigations of selected stores and exact revisions.
-No main-push or nightly trigger is added. Documentation and artwork alone do not select a request.
-Native path filters examine the full pull-request diff, so an update containing only documentation
-can still rerun a request that already changes product code.
+No main-push or nightly trigger is added. There are no file filters.
+The owner accepts extra documentation and artwork runs to avoid maintaining a path list.
 
 The reasons for the earlier output and review rules still hold:
 

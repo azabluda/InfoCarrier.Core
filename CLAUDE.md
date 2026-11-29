@@ -299,12 +299,10 @@ Actions and review their results. For Cosmos adoption, this includes the existin
 Firebird slow comparisons. Full local `Measure.cs` runs remain useful when their complete
 measurement is specifically the deliverable; they are not the default pre-push gate.
 
-**Slow comparisons run automatically for relevant pull requests once they are ready for review.**
-The workflow selects SQLite, Firebird, and Cosmos on independent runners after product, specification,
-shared test infrastructure, dependency, or comparison-workflow changes. Drafts run only when requested
-manually. Updates replace older automatic runs; returning to draft cancels active comparisons.
-Documentation/artwork-only pull requests are excluded. Native path filters inspect the complete
-pull-request diff, so a documentation update to an already relevant pull request can still rerun it.
+**Slow comparisons run automatically for all pull requests once they are ready for review.**
+Requests targeting main or release branches select SQLite, Firebird, and Cosmos on independent runners.
+There are no file filters; the owner accepts extra runs to avoid maintaining a path list.
+Drafts run only when requested manually. Updates replace older automatic runs; returning to draft cancels active comparisons.
 Manual store/ref selection remains available. There is no automatic main push or nightly comparison.
 Failures stay visible, and comparisons remain outside the required merge checks. Review findings;
 fix confirmed defects and add normal regression coverage rather than hiding differences.

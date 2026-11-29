@@ -887,8 +887,9 @@ and ranks cancellation, consolidation, and caching proposals. No workflow gate c
 - [x] **CIR4. Complete owner review.** The owner approved completion, and
       [pull request #294](https://github.com/azabluda/InfoCarrier.Core/pull/294) merged.
       Final pull-request and main validation passed. Release-check changes remain a separate decision.
-- [x] **CIR5. Automate optional slow comparisons for ready pull requests.** Add relevant-change
-      filters, all-store selection, cancellation of superseded automatic runs, and draft suppression.
+- [x] **CIR5. Automate optional slow comparisons for ready pull requests.** Add all-store selection,
+      cancellation of superseded automatic runs, and draft suppression. Use no file filters;
+      the owner accepts extra runs instead of maintaining a path list.
       Keep manual store/ref selection, independent runners, visible failures, and existing required checks.
       Record the owner-approved scheduling amendment without changing the live-reference or output rules.
 - [ ] **CIR6. Validate automatic comparison scheduling.** Check draft suppression, ready-for-review
