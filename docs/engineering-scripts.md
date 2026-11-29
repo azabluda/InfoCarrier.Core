@@ -83,7 +83,6 @@ website. `DocsServe.cs` locates that interpreter only for MkDocs, then uses its 
 The documentation workflow retains interpreter setup and pinned website requirements. Replacing
 MkDocs is outside this migration.
 
-Automation hooks outside `eng/` remain separate: `.claude/hooks/file-hygiene.py`,
-`.claude/hooks/cs-search-reminder.py`, their `.codex/hooks/` counterparts, and
-`.codex/tests/test_hooks.py`. Historical plans also mention earlier interpreter commands. The final
-repository audit must report these uses rather than describe them as removed.
+Automation hooks outside `eng/` remain separate: `.claude/hooks/file-hygiene.py`
+and `.claude/hooks/cs-search-reminder.py`. Historical plans also mention earlier interpreter
+commands. The final repository audit must report these uses rather than describe them as removed.
