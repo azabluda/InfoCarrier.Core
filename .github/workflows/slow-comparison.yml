@@ -1,8 +1,30 @@
 name: Slow comparison
 
 # Optional investigation, never a required merge check or a committed SQL baseline.
-# The selected branch supplies the code; ref can pin an exact commit for reproducibility.
+# Ready pull requests compare their merge candidate. Manual runs can select stores and a ref.
 on:
+  pull_request:
+    branches: [main, 'release/**']
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+    paths:
+      - 'src/**'
+      - 'test/InfoCarrier.Core.FunctionalTests/**'
+      - 'test/InfoCarrier.Core.CosmosTests/**'
+      - 'test/InfoCarrier.Core.TestUtilities/**'
+      - 'Directory.*.props'
+      - 'Directory.*.targets'
+      - 'global.json'
+      - 'NuGet.Config'
+      - 'NuGet.config'
+      - 'nuget.config'
+      - '.github/workflows/slow-comparison.yml'
+      - '!**/*.md'
+      - '!**/*.png'
+      - '!**/*.jpg'
+      - '!**/*.jpeg'
+      - '!**/*.gif'
+      - '!**/*.ico'
+      - '!**/*.svg'
   workflow_dispatch:
     inputs:
       suite:
@@ -17,6 +39,12 @@ on:
         default: ''
         type: string
 
+# Updating or returning a pull request to draft replaces its earlier automatic run.
+# Explicit manual investigations keep independent groups and are never cancelled here.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -27,7 +55,9 @@ env:
 
 jobs:
   compare:
-    if: inputs.suite != 'cosmos'
+    if: >
+      (github.event_name == 'workflow_dispatch' && inputs.suite != 'cosmos') ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     name: Slow ${{ matrix.store }} comparison
     runs-on: windows-latest
     timeout-minutes: 180
@@ -37,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        store: ${{ fromJSON((inputs.suite == 'both' || inputs.suite == 'all') && '["Sqlite","Firebird"]' || inputs.suite == 'sqlite' && '["Sqlite"]' || '["Firebird"]') }}
+        store: ${{ fromJSON((github.event_name == 'pull_request' || inputs.suite == 'both' || inputs.suite == 'all') && '["Sqlite","Firebird"]' || inputs.suite == 'sqlite' && '["Sqlite"]' || '["Firebird"]') }}
     env:
       STORE: ${{ matrix.store }}
       REQUESTED_REF: ${{ inputs.ref || github.ref }}
@@ -135,7 +165,9 @@ jobs:
 
   cosmos:
     name: Slow Cosmos query comparison
-    if: inputs.suite == 'cosmos' || inputs.suite == 'all'
+    if: >
+      (github.event_name == 'workflow_dispatch' && (inputs.suite == 'cosmos' || inputs.suite == 'all')) ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

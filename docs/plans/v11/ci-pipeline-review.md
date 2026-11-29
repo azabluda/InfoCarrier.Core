@@ -739,3 +739,33 @@ Review the comparisons for the final source revision before completing a pull re
 Changing these triggers remains a proposal, outside the approved cancellation and coverage consolidation.
 
 The release-check discrepancy also remains a separate decision.
+
+## Slow-comparison scheduling update, November 29, 2026
+
+The owner approved automatic comparisons after relevant pull requests become ready for review.
+SQLite, Firebird, and Cosmos run on separate computers, alongside normal validation.
+Relevant changes include product code, specification tests, shared test infrastructure, dependencies,
+and the comparison workflow itself. Documentation and artwork alone do not select a pull request.
+
+Draft pull requests use manual comparisons only.
+Opening or reopening a ready request, marking a draft ready, or updating a ready request selects all three stores.
+New updates cancel older automatic comparisons for that request.
+Returning to draft cancels an active automatic run and starts no comparison jobs.
+Manual requests keep their existing store and exact-revision choices and do not cancel each other.
+Main pushes and nightly schedules do not start comparisons.
+
+For example, marking a serializer-change request ready starts all three stores.
+Opening a documentation-only request starts none.
+The file filter examines the whole pull-request diff.
+A later documentation-only commit on the serializer request can therefore start another comparison.
+This uses GitHub's existing filtering rather than adding a separate change-classification program.
+
+Unexpected differences remain visibly failed.
+The comparison jobs are still absent from the required merge checks.
+A confirmed defect needs a fix and a normal regression test.
+Intentional differences need explained test reasons; there is no automatic acceptance of changed results.
+The [architecture decision amendment](../../decisions.md#amendment-2026-11-29-automatic-comparisons-for-ready-pull-requests)
+records why the existing live-comparison and temporary-output rules still apply.
+
+Hosted trigger acceptance is pending. It will check draft suppression, ready activation,
+replacement-run cancellation, manual selection, and final normal/comparison execution.

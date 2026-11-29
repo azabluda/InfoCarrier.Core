@@ -884,8 +884,16 @@ and ranks cancellation, consolidation, and caching proposals. No workflow gate c
       and test cancellation with two updates to one pull request. All test outcomes match;
       merged line outcomes match the raw union and main baseline. Remove temporary controls and
       exclude duplicated coverage attachments from the raw merge inputs.
-- [ ] **CIR4. Complete owner review.** Review the final hosted validation and approve or reject
-      the pull request. Slow-comparison scheduling and release-check changes remain separate decisions.
+- [x] **CIR4. Complete owner review.** The owner approved completion, and
+      [pull request #294](https://github.com/azabluda/InfoCarrier.Core/pull/294) merged.
+      Final pull-request and main validation passed. Release-check changes remain a separate decision.
+- [x] **CIR5. Automate optional slow comparisons for ready pull requests.** Add relevant-change
+      filters, all-store selection, cancellation of superseded automatic runs, and draft suppression.
+      Keep manual store/ref selection, independent runners, visible failures, and existing required checks.
+      Record the owner-approved scheduling amendment without changing the live-reference or output rules.
+- [ ] **CIR6. Validate automatic comparison scheduling.** Check draft suppression, ready-for-review
+      activation of all three stores, update cancellation, selected manual execution, and final hosted checks.
+      Main-push and nightly triggers remain absent. Owner merge review remains separate.
 
 ## Branches that outlive their pull request
 
