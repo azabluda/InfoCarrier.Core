@@ -767,5 +767,18 @@ Intentional differences need explained test reasons; there is no automatic accep
 The [architecture decision amendment](../../decisions.md#amendment-2026-11-29-automatic-comparisons-for-ready-pull-requests)
 records why the existing live-comparison and temporary-output rules still apply.
 
-Hosted trigger acceptance is pending. It will check draft suppression, ready activation,
-replacement-run cancellation, manual selection, and final normal/comparison execution.
+Hosted trigger acceptance is in progress in
+[pull request #295](https://github.com/azabluda/InfoCarrier.Core/pull/295).
+The [initial draft run](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46207213810)
+started no comparison runners.
+The [ready-for-review run](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46207265912)
+started SQLite, Firebird, and Cosmos independently.
+Returning to draft cancelled all three jobs.
+The [replacement draft run](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46207307417)
+started no comparison runners.
+
+A [manual Firebird control](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46207241520)
+selected only Firebird and remained independent of those cancellations.
+It tests the explicitly selected source revision `473ea1840a02dcd539a36b0fe4c3433dc0ca0593`.
+Marking the request ready again started another three-store run.
+The next update tests replacement of that run. Final comparison and normal results remain pending.
