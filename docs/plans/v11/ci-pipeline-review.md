@@ -739,3 +739,44 @@ Review the comparisons for the final source revision before completing a pull re
 Changing these triggers remains a proposal, outside the approved cancellation and coverage consolidation.
 
 The release-check discrepancy also remains a separate decision.
+
+## Slow-comparison scheduling update, November 29, 2026
+
+The owner approved automatic comparisons after all pull requests become ready for review.
+SQLite, Firebird, and Cosmos run on separate computers, alongside normal validation.
+This applies to requests targeting main or release branches, regardless of which files change.
+There are no file filters. The owner accepts extra runs to avoid maintaining a path list.
+
+Draft pull requests use manual comparisons only.
+Opening or reopening a ready request, marking a draft ready, or updating a ready request selects all three stores.
+New updates cancel older automatic comparisons for that request.
+Returning to draft cancels an active automatic run and starts no comparison jobs.
+Manual requests keep their existing store and exact-revision choices and do not cancel each other.
+Main pushes and nightly schedules do not start comparisons.
+
+For example, marking a serializer-change request ready starts all three stores.
+Marking a documentation-only request ready also starts all three stores.
+Both use the same schedule and cancellation rules.
+
+Unexpected differences remain visibly failed.
+The comparison jobs are still absent from the required merge checks.
+A confirmed defect needs a fix and a normal regression test.
+Intentional differences need explained test reasons; there is no automatic acceptance of changed results.
+The [architecture decision amendment](../../decisions.md#amendment-2026-11-29-automatic-comparisons-for-ready-pull-requests)
+records why the existing live-comparison and temporary-output rules still apply.
+
+Hosted trigger acceptance is in progress in
+[pull request #295](https://github.com/azabluda/InfoCarrier.Core/pull/295).
+The [initial draft run](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46207213810)
+started no comparison runners.
+The [ready-for-review run](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46207265912)
+started SQLite, Firebird, and Cosmos independently.
+Returning to draft cancelled all three jobs.
+The [replacement draft run](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46207307417)
+started no comparison runners.
+
+A [manual Firebird control](https://github.com/azabluda/InfoCarrier.Core/actions/runs/46207241520)
+selected only Firebird and remained independent of those cancellations.
+It tests the explicitly selected source revision `473ea1840a02dcd539a36b0fe4c3433dc0ca0593`.
+Marking the request ready again started another three-store run.
+The next update tests replacement of that run. Final comparison and normal results remain pending.

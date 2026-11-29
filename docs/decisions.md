@@ -1568,3 +1568,24 @@ JSON property names and literals remain significant. This does not provide relat
 counts, Cosmos request charges, or write-command comparison. Test assertions still check results.
 Changed behavior requires the existing typed deviation attributes, with an explained reason.
 The optional GitHub workflow can select Cosmos separately or run all three store comparisons.
+
+### Amendment 2026-11-29: automatic comparisons for ready pull requests
+
+The owner approved automatic comparisons for all pull requests once they are ready for review.
+This changes decision 5's original manual-only scheduling boundary. It does not change normal test
+semantics or add a required merge check. SQLite, Firebird, and Cosmos run independently for requests
+targeting main or release branches, regardless of which files change.
+New updates replace older automatic runs. Returning a request to draft cancels active comparisons.
+Drafts retain manual execution, as do investigations of selected stores and exact revisions.
+No main-push or nightly trigger is added. There are no file filters.
+The owner accepts extra documentation and artwork runs to avoid maintaining a path list.
+
+The reasons for the earlier output and review rules still hold:
+
+- The inherited query remains upstream's scenario. Automatic scheduling does not make us its owner.
+- Regenerating expected output could hide a regression. Comparisons continue to compute their reference live.
+- Captured output must not become another maintained artifact. Results remain temporary workflow evidence.
+- A difference needs diagnosis. A failed comparison stays visibly failed, but it remains optional for merging.
+- Confirmed product defects need fixes and normal regression tests. Accepted differences retain explained typed reasons.
+
+There are no committed query-output baselines and no unconditional success wrapper around comparisons.
