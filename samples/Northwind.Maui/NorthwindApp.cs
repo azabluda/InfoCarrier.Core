@@ -20,7 +20,7 @@ internal sealed class NorthwindApp : Application
             },
         };
 
-        var titleBar = new TitleBar { Title = "Northwind", Icon = "iconLogo.targetsize-32.png" };
+        var titleBar = new TitleBar { Title = "InfoCarrier.Core / Northwind", Icon = "iconLogo.targetsize-32.png" };
         var window = new Window(new ContentPage { Content = webView })
         {
             Title = titleBar.Title,

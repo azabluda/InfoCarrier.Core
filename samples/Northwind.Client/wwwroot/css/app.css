@@ -29,7 +29,7 @@ body {
 .app-shell {
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr) 30rem;
-    grid-template-rows: 52px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
         "header header header"
         "nav    main   wire";
@@ -38,6 +38,8 @@ body {
 
 .app-header {
     grid-area: header;
+    box-sizing: border-box;
+    height: 52px;
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -599,7 +601,7 @@ code {
 @media (max-width: 1200px) {
     .app-shell {
         grid-template-columns: minmax(0, 1fr) clamp(15rem, 32vw, 26rem);
-        grid-template-rows: 52px auto minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr);
         grid-template-areas:
             "header header"
             "nav    nav"
@@ -621,7 +623,7 @@ code {
 @media (max-width: 640px) {
     .app-shell {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 52px auto minmax(0, 1fr) minmax(7rem, 30vh);
+        grid-template-rows: auto auto minmax(0, 1fr) minmax(7rem, 30vh);
         grid-template-areas:
             "header"
             "nav"
