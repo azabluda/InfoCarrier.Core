@@ -69,6 +69,16 @@ internal static class NorthwindUi
         return button;
     }
 
+    internal static Button OverlayAction(string automationId) => new()
+    {
+        AutomationId = automationId,
+        BackgroundColor = Colors.Transparent,
+        BorderWidth = 0,
+        Padding = 0,
+        HorizontalOptions = LayoutOptions.Fill,
+        VerticalOptions = LayoutOptions.Fill,
+    };
+
     internal static Border Card(View content, Thickness padding = default)
     {
         var border = new Border

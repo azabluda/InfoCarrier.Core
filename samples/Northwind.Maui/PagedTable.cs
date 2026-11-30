@@ -147,15 +147,7 @@ internal sealed class PagedTable : ContentView
             return (container, cells, null);
         }
 
-        var select = new Button
-        {
-            AutomationId = $"OrderRow{index + 1}",
-            BackgroundColor = Colors.Transparent,
-            BorderWidth = 0,
-            Padding = 0,
-            HorizontalOptions = LayoutOptions.Fill,
-            VerticalOptions = LayoutOptions.Fill,
-        };
+        Button select = NorthwindUi.OverlayAction($"OrderRow{index + 1}");
         select.Clicked += async (_, _) =>
         {
             if (!_requesting && index < _rows.Count && _rows[index].OrderId is int orderId)

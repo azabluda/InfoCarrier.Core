@@ -104,14 +104,30 @@ internal sealed class WirePanel : ContentView
 
     private Border CreateCard(WireEntry entry)
     {
+        string sequence = $"#{entry.Sequence}";
+        string duration = $"{entry.Duration.TotalMilliseconds:F0} ms";
         string fault = entry.Fault is null ? "" : " · ⚠️ Fault";
-        Button summary = NorthwindUi.Action($"#{entry.Sequence}  {entry.OperationIcon} {entry.Operation}{fault}  ·  {entry.Duration.TotalMilliseconds:F0} ms");
-        summary.AutomationId = $"Wire{entry.Sequence}";
-        summary.BorderWidth = 0;
-        summary.HorizontalOptions = LayoutOptions.Fill;
+        Button expand = NorthwindUi.OverlayAction($"Wire{entry.Sequence}");
+        SemanticProperties.SetDescription(expand, $"{sequence}, {entry.Operation}{fault}, {duration}");
+        var summary = new Grid
+        {
+            Padding = new Thickness(10, 7),
+            MinimumHeightRequest = 34,
+            ColumnSpacing = 8,
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto),
+            },
+        };
+        summary.Add(NorthwindUi.Text(sequence, 12, muted: true), 0, 0);
+        summary.Add(NorthwindUi.Text($"{entry.OperationIcon} {entry.Operation}{fault}", 13), 1, 0);
+        summary.Add(NorthwindUi.Text(duration, 12, muted: true), 2, 0);
+        var header = new Grid { Children = { summary, expand } };
         var body = new VerticalStackLayout { Spacing = 7, Padding = new Thickness(8) };
-        var card = new VerticalStackLayout { Children = { summary, body } };
-        summary.Clicked += (_, _) =>
+        var card = new VerticalStackLayout { Children = { header, body } };
+        expand.Clicked += (_, _) =>
         {
             if (!_expanded.Add(entry.Sequence))
             {
