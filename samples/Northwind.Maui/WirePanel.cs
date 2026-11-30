@@ -7,7 +7,7 @@ namespace Northwind.Maui;
 internal sealed class WirePanel : ContentView
 {
     private readonly WireLog _log;
-    private readonly Label _count = NorthwindUi.Text(size: 12, muted: true);
+    private readonly Label _count = NorthwindUi.Text(size: 12);
     private readonly VerticalStackLayout _entries = new() { Padding = 12, Spacing = 6 };
     private readonly HashSet<int> _expanded = [];
     private readonly Dictionary<int, Border> _cards = [];
@@ -16,7 +16,6 @@ internal sealed class WirePanel : ContentView
     internal WirePanel(WireLog log)
     {
         _log = log;
-        NorthwindUi.Surface(this);
         AutomationId = "WirePanel";
         Button clear = NorthwindUi.Action("Clear log");
         clear.Clicked += (_, _) => _log.Clear();
@@ -38,13 +37,11 @@ internal sealed class WirePanel : ContentView
             RowDefinitions =
             {
                 new RowDefinition(GridLength.Auto),
-                new RowDefinition(GridLength.Auto),
                 new RowDefinition(GridLength.Star),
             },
         };
         layout.Add(toolbar, 0, 0);
-        layout.Add(NorthwindUi.Divider(), 0, 1);
-        layout.Add(new ScrollView { Content = _entries }, 0, 2);
+        layout.Add(new ScrollView { Content = _entries }, 0, 1);
         Content = layout;
 
         _log.Changed += OnLogChanged;
@@ -81,7 +78,7 @@ internal sealed class WirePanel : ContentView
         if (entries.Count == 0)
         {
             _entries.Clear();
-            _entries.Add(NorthwindUi.Text("No requests to display.", muted: true));
+            _entries.Add(NorthwindUi.Text("No requests to display."));
             return;
         }
 
@@ -107,12 +104,13 @@ internal sealed class WirePanel : ContentView
         string sequence = $"#{entry.Sequence}";
         string duration = $"{entry.Duration.TotalMilliseconds:F0} ms";
         string fault = entry.Fault is null ? "" : " · ⚠️ Fault";
-        Button expand = NorthwindUi.OverlayAction($"Wire{entry.Sequence}");
+        Button expand = NorthwindUi.SurfaceAction($"Wire{entry.Sequence}");
         SemanticProperties.SetDescription(expand, $"{sequence}, {entry.Operation}{fault}, {duration}");
         var summary = new Grid
         {
             Padding = new Thickness(10, 7),
             MinimumHeightRequest = 34,
+            InputTransparent = true,
             ColumnSpacing = 8,
             ColumnDefinitions =
             {
@@ -121,10 +119,10 @@ internal sealed class WirePanel : ContentView
                 new ColumnDefinition(GridLength.Auto),
             },
         };
-        summary.Add(NorthwindUi.Text(sequence, 12, muted: true), 0, 0);
+        summary.Add(NorthwindUi.Text(sequence, 12), 0, 0);
         summary.Add(NorthwindUi.Text($"{entry.OperationIcon} {entry.Operation}{fault}", 13), 1, 0);
-        summary.Add(NorthwindUi.Text(duration, 12, muted: true), 2, 0);
-        var header = new Grid { Children = { summary, expand } };
+        summary.Add(NorthwindUi.Text(duration, 12), 2, 0);
+        var header = new Grid { Children = { expand, summary } };
         var body = new VerticalStackLayout { Spacing = 7, Padding = new Thickness(8) };
         var card = new VerticalStackLayout { Children = { header, body } };
         expand.Clicked += (_, _) =>
@@ -148,7 +146,7 @@ internal sealed class WirePanel : ContentView
                 return;
             }
 
-            body.Add(NorthwindUi.Text($"{entry.RequestBytes:N0} B out · {entry.ResponseBytes:N0} B in", muted: true));
+            body.Add(NorthwindUi.Text($"{entry.RequestBytes:N0} B out · {entry.ResponseBytes:N0} B in"));
             if (entry.Fault is { } message)
             {
                 body.Add(NorthwindUi.Text(message));

@@ -104,7 +104,7 @@ internal sealed class OrdersPane : SamplePane
         }
 
         _detail.Add(NorthwindUi.Text($"Order {_order.Id}", 20, bold: true));
-        _detail.Add(NorthwindUi.Text($"Placed {_order.OrderDate:yyyy-MM-dd} · Customer {_order.CustomerId}", muted: true));
+        _detail.Add(NorthwindUi.Text($"Placed {_order.OrderDate:yyyy-MM-dd} · Customer {_order.CustomerId}"));
         Button customer = NorthwindUi.Action("Load customer");
         customer.Clicked += async (_, _) => await RunAsync(async loadToken =>
         {
@@ -126,11 +126,10 @@ internal sealed class OrdersPane : SamplePane
 
     private void DrawLines(IReadOnlyCollection<OrderDetail> lines)
     {
-        _detail.Add(NorthwindUi.Divider());
         _detail.Add(NorthwindUi.Text("Line quantities", 16, bold: true));
         if (lines.Count == 0)
         {
-            _detail.Add(NorthwindUi.Text("This order has no lines.", muted: true));
+            _detail.Add(NorthwindUi.Text("This order has no lines."));
             return;
         }
 
@@ -139,22 +138,20 @@ internal sealed class OrdersPane : SamplePane
             var row = new Grid
             {
                 ColumnSpacing = 8,
-                ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(90) },
+                ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(145) },
             };
             row.Add(NorthwindUi.Text($"Product {line.ProductId} · {line.UnitPrice:N2}"), 0, 0);
-            var quantity = new Entry
+            var quantity = new QuantityInput(line.Quantity)
             {
-                Text = line.Quantity.ToString(CultureInfo.InvariantCulture),
-                Keyboard = Keyboard.Numeric,
                 AutomationId = $"Quantity{line.ProductId}",
             };
             SemanticProperties.SetDescription(quantity, $"Quantity for product {line.ProductId}");
-            quantity.TextChanged += (_, args) => QuantityChanged(line, args.NewTextValue);
+            quantity.TextEdited += text => QuantityChanged(line, text);
             row.Add(quantity, 1, 0);
             _detail.Add(row);
         }
 
-        _save = NorthwindUi.Action("", primary: true);
+        _save = NorthwindUi.Action("");
         _save.AutomationId = "SaveOrder";
         _save.Clicked += async (_, _) => await RunAsync(async token =>
         {
@@ -168,9 +165,11 @@ internal sealed class OrdersPane : SamplePane
 
     private void QuantityChanged(OrderDetail line, string text)
     {
-        if (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int quantity))
+        if (int.TryParse(text, NumberStyles.None, CultureInfo.CurrentCulture, out int quantity))
         {
-            line.Quantity = quantity;
+            var property = _context!.Entry(line).Property(detail => detail.Quantity);
+            property.CurrentValue = quantity;
+            property.IsModified = quantity != property.OriginalValue;
             _invalid.Remove(line);
         }
         else
@@ -185,7 +184,12 @@ internal sealed class OrdersPane : SamplePane
     private void UpdateSave()
     {
         int changes = _context!.ChangeTracker.Entries().Count(entry => entry.State == EntityState.Modified);
-        _save!.IsEnabled = changes > 0 && _invalid.Count == 0;
+        if (_save is null)
+        {
+            return;
+        }
+
+        _save.IsEnabled = changes > 0 && _invalid.Count == 0;
         _save.Text = $"Save {changes} change{(changes == 1 ? "" : "s")}";
     }
 }

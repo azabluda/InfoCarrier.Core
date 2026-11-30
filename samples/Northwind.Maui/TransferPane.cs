@@ -23,7 +23,7 @@ internal sealed class TransferPane : SamplePane
     {
         _contexts = contexts;
         SemanticProperties.SetDescription(_forceFailure, "Force a failure part-way");
-        Button transfer = NorthwindUi.Action("Transfer order", primary: true);
+        Button transfer = NorthwindUi.Action("Transfer order");
         transfer.Clicked += async (_, _) => await RunAsync(TransferAsync);
         var options = new VerticalStackLayout
         {
@@ -47,10 +47,9 @@ internal sealed class TransferPane : SamplePane
             Children =
             {
                 NorthwindUi.Text("Stored values", 18, bold: true),
-                NorthwindUi.Text("Order 1 customer", muted: true),
+                NorthwindUi.Text("Order 1 customer"),
                 _customerValue,
-                NorthwindUi.Divider(),
-                NorthwindUi.Text("Chai units in stock", muted: true),
+                NorthwindUi.Text("Chai units in stock"),
                 _stock,
             },
         }, 16));

@@ -5,7 +5,7 @@ namespace Northwind.Maui;
 internal abstract class SamplePane : ContentView
 {
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly Label _status = NorthwindUi.Text(size: 13, muted: true);
+    private readonly Label _status = NorthwindUi.Text(size: 13);
     private Task _running = Task.CompletedTask;
     private Task? _closing;
     private bool _busy;
@@ -17,7 +17,7 @@ internal abstract class SamplePane : ContentView
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);
         Body = new VerticalStackLayout { Spacing = 14, Padding = new Thickness(24, 20) };
         Body.Add(heading);
-        Body.Add(NorthwindUi.Text(description, muted: true));
+        Body.Add(NorthwindUi.Text(description));
 
         var layout = new Grid
         {

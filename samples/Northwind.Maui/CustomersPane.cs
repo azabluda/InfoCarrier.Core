@@ -32,7 +32,7 @@ internal sealed class CustomersPane : SamplePane
                 new ColumnDefinition(GridLength.Auto),
             },
         };
-        Button apply = NorthwindUi.Action("Filter", primary: true);
+        Button apply = NorthwindUi.Action("Filter");
         Button clear = NorthwindUi.Action("Clear filters");
         apply.Clicked += async (_, _) => await ApplyAsync();
         _company.Completed += async (_, _) => await ApplyAsync();

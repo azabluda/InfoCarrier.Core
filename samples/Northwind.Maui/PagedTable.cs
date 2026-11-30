@@ -15,8 +15,8 @@ internal sealed class PagedTable : ContentView
     private readonly Button[] _headers;
     private readonly Button _previous = NorthwindUi.Action("Previous");
     private readonly Button _next = NorthwindUi.Action("Next");
-    private readonly Label _page = NorthwindUi.Text(size: 12, muted: true);
-    private readonly Label _empty = NorthwindUi.Text("No rows to display.", muted: true);
+    private readonly Label _page = NorthwindUi.Text(size: 12);
+    private readonly Label _empty = NorthwindUi.Text("No rows to display.");
     private readonly ActivityIndicator _loading = new() { WidthRequest = 18, HeightRequest = 18 };
     private readonly Func<int, Task>? _openOrder;
     private readonly (View Container, Label[] Cells, Button? Select)[] _slots = new (View, Label[], Button?)[PageSize];
@@ -38,7 +38,6 @@ internal sealed class PagedTable : ContentView
             Button button = NorthwindUi.Action(columns[i]);
             button.HorizontalOptions = LayoutOptions.Fill;
             button.Padding = new Thickness(4, 6);
-            button.BorderWidth = 0;
             button.Clicked += async (_, _) => await SortAsync(column);
             _headers[i] = button;
             header.Add(button, i, 0);
@@ -118,7 +117,7 @@ internal sealed class PagedTable : ContentView
 
         for (int i = 0; i < _rows.Count; i++)
         {
-            NorthwindUi.ShadeRow(_slots[i].Container, i % 2 == 1, _rows[i].OrderId == selected);
+            _slots[i].Cells[0].Text = _rows[i].OrderId == selected ? $"{_rows[i].Cells[0]} ✓" : _rows[i].Cells[0];
         }
     }
 
@@ -134,20 +133,15 @@ internal sealed class PagedTable : ContentView
             grid.Add(label, column, 0);
         }
 
-        var container = new Grid
-        {
-            IsVisible = false,
-            RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) },
-        };
-        container.Add(NorthwindUi.Divider(), 0, 0);
-        container.Add(grid, 0, 1);
-        NorthwindUi.ShadeRow(container, index % 2 == 1);
+        var container = new Grid { IsVisible = false };
         if (_openOrder is not { } openOrder)
         {
+            container.Add(grid);
             return (container, cells, null);
         }
 
-        Button select = NorthwindUi.OverlayAction($"OrderRow{index + 1}");
+        Button select = NorthwindUi.SurfaceAction($"OrderRow{index + 1}");
+        grid.InputTransparent = true;
         select.Clicked += async (_, _) =>
         {
             if (!_requesting && index < _rows.Count && _rows[index].OrderId is int orderId)
@@ -155,8 +149,8 @@ internal sealed class PagedTable : ContentView
                 await openOrder(orderId);
             }
         };
-        Grid.SetRowSpan(select, 2);
-        container.Add(select, 0, 0);
+        container.Add(select);
+        container.Add(grid);
         return (container, cells, select);
     }
 

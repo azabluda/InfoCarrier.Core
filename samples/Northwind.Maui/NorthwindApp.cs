@@ -22,7 +22,7 @@ internal sealed class NorthwindApp(IDbContextFactory<NorthwindContext> contexts,
             MinimumWidth = 1000,
             MinimumHeight = 600,
         };
-        WinUI.WindowAppearance.Attach(window, titleBar, this);
+        WinUI.WindowAppearance.Attach(window);
         window.Destroying += async (_, _) => await page.CloseAsync();
         return window;
     }
