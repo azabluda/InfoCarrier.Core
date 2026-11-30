@@ -16,8 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <MauiIcon Include="Resources/northwind.svg" />
-    <MauiSplashScreen Include="Resources/mark.svg" Color="#102923" BaseSize="112,112" />
+    <MauiIcon Include="../../docs/assets/icon.png" BaseSize="128,128" />
     <PackageReference Include="Microsoft.Maui.Controls" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" />

@@ -20,9 +20,13 @@ internal sealed class NorthwindApp : Application
             },
         };
 
-        return new Window(new ContentPage { Content = webView })
+        var titleBar = new TitleBar { Title = "Northwind", Icon = "iconLogo.targetsize-32.png" };
+        var window = new Window(new ContentPage { Content = webView })
         {
-            Title = "Northwind",
+            Title = titleBar.Title,
+            TitleBar = titleBar,
         };
+        WinUI.WindowAppearance.Attach(window, titleBar, this);
+        return window;
     }
 }
