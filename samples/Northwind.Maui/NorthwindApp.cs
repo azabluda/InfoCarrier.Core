@@ -1,32 +1,29 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
-using Microsoft.AspNetCore.Components.Web;
-using Microsoft.AspNetCore.Components.WebView.Maui;
-using Northwind.Client;
+using Microsoft.EntityFrameworkCore;
+using Northwind.Client.Wire;
+using Northwind.Shared;
 
 namespace Northwind.Maui;
 
-internal sealed class NorthwindApp : Application
+internal sealed class NorthwindApp(IDbContextFactory<NorthwindContext> contexts, WireLog wire) : Application
 {
+    private readonly IDbContextFactory<NorthwindContext> _contexts = contexts;
+    private readonly WireLog _wire = wire;
+
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        var webView = new BlazorWebView
-        {
-            HostPage = "wwwroot/index.html",
-            RootComponents =
-            {
-                new RootComponent { Selector = "head::after", ComponentType = typeof(HeadOutlet) },
-                new RootComponent { Selector = "#app", ComponentType = typeof(App) },
-            },
-        };
-
         var titleBar = new TitleBar { Title = "InfoCarrier.Core / Northwind", Icon = "iconLogo.targetsize-32.png" };
-        var window = new Window(new ContentPage { Content = webView })
+        var page = new NorthwindPage(_contexts, _wire);
+        var window = new Window(page)
         {
             Title = titleBar.Title,
             TitleBar = titleBar,
+            MinimumWidth = 1000,
+            MinimumHeight = 600,
         };
         WinUI.WindowAppearance.Attach(window, titleBar, this);
+        window.Destroying += async (_, _) => await page.CloseAsync();
         return window;
     }
 }

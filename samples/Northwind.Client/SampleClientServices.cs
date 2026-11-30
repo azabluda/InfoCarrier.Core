@@ -1,7 +1,6 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
 using InfoCarrier.Core;
-using Microsoft.FluentUI.AspNetCore.Components;
 using Northwind.Client.Wire;
 using Northwind.Shared;
 
@@ -11,7 +10,6 @@ internal static class SampleClientServices
 {
     internal static void AddNorthwindSampleClient(this IServiceCollection services)
     {
-        services.AddFluentUIComponents();
         services.AddSingleton<WireLog>();
         services.AddSingleton<IInfoCarrierSerializer, SystemTextJsonInfoCarrierSerializer>();
         services.AddSingleton<IInfoCarrierClient>(provider =>

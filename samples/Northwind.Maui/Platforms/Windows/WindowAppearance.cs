@@ -40,7 +40,7 @@ internal static class WindowAppearance
                     return;
                 }
 
-                // Match the Fluent background shared by the browser header and the navigation pane.
+                // Match the native navigation background.
                 bool dark = application.RequestedTheme == AppTheme.Dark;
                 var (background, foreground, inactiveForeground) = dark
                     ? (Gray(41), Gray(255), Gray(173))

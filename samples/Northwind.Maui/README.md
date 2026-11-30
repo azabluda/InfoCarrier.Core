@@ -1,8 +1,8 @@
 # Northwind for .NET MAUI
 
-Run the Northwind Blazor sample in a Windows desktop window with .NET 11. The app uses the
-same Razor pages, styles, and InfoCarrier connection setup as [Northwind.Client](../Northwind.Client/).
-It has no local database.
+Run Northwind on Windows with .NET 11 and native MAUI controls. The app and the
+[browser sample](../Northwind.Client/) use the same InfoCarrier setup and wire log code.
+The app has no local database.
 
 ## Start the server
 
@@ -16,7 +16,7 @@ Leave the server running while you open the app.
 
 ## Run on Windows
 
-Install the .NET MAUI Windows workload for the .NET 11 SDK. The app uses the WebView2 runtime.
+Install the .NET MAUI Windows workload for the .NET 11 SDK.
 
 ```powershell
 dotnet workload install maui-windows --version 11.0.100
@@ -32,7 +32,7 @@ To include the app in Build Solution, select its Build check box in Configuratio
 ## Try the sample
 
 - Use Customers to filter, sort, and page through records on the server.
-- Use Order to load the customer and lines on demand. Change several quantities and save them in
+- Use Orders to load the customer and lines on demand. Change several quantities and save them in
   one `SaveChanges` call.
 - Use Transfer to commit a transaction. Select Force a failure part-way to see the rollback and
   check the stored values.

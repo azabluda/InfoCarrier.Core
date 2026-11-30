@@ -8,7 +8,7 @@ namespace Northwind.Client.Wire;
 ///     The last <see cref="Capacity" /> round trips, newest first.
 /// </summary>
 /// <remarks>
-///     A fixed ring rather than a growing list, so a long session cannot grow the browser's memory
+///     A fixed ring rather than a growing list, so a long session cannot grow the client's memory
 ///     without bound (spec §5.2). <see cref="Sequence" /> keeps counting past the window, so the
 ///     panel can still say which round trip a row is.
 /// </remarks>

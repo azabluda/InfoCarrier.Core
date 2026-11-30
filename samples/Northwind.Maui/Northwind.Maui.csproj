@@ -1,11 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Northwind.Client</RootNamespace>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
-    <EnableDefaultCssItems>false</EnableDefaultCssItems>
     <ApplicationTitle>Northwind</ApplicationTitle>
     <ApplicationId>com.infocarrier.northwind</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -18,22 +16,15 @@
   <ItemGroup>
     <MauiIcon Include="../../docs/assets/icon.png" BaseSize="128,128" />
     <PackageReference Include="Microsoft.Maui.Controls" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
-    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" />
     <ProjectReference Include="../../src/InfoCarrier.Core/InfoCarrier.Core.csproj" />
     <ProjectReference Include="../Northwind.Shared/Northwind.Shared.csproj" />
   </ItemGroup>
 
-  <!-- Share the pages without referencing the WebAssembly host or loading its runtime. -->
+  <!-- Both samples use the same InfoCarrier registration and transport inspection. -->
   <ItemGroup>
     <Using Include="Microsoft.Extensions.Logging" />
-    <RazorComponent Include="../Northwind.Client/App.razor;../Northwind.Client/_Imports.razor" Link="%(Filename)%(Extension)" />
-    <RazorComponent Include="../Northwind.Client/Layout/*.razor" Link="Layout/%(Filename)%(Extension)" />
-    <RazorComponent Include="../Northwind.Client/Pages/*.razor" Link="Pages/%(Filename)%(Extension)" />
-    <RazorComponent Include="../Northwind.Client/Wire/*.razor" Link="Wire/%(Filename)%(Extension)" />
     <Compile Include="../Northwind.Client/SampleClientServices.cs" Link="SampleClientServices.cs" />
-    <Compile Include="../Northwind.Client/Wire/*.cs" Link="Wire/%(Filename)%(Extension)" />
-    <Content Include="../Northwind.Client/wwwroot/css/app.css" Link="wwwroot/css/app.css" />
-    <Content Include="../Northwind.Client/wwwroot/icon-64.png" Link="wwwroot/icon-64.png" />
+    <Compile Include="../Northwind.Client/Wire/InspectingTransport.cs;../Northwind.Client/Wire/WireDecoder.cs;../Northwind.Client/Wire/WireEntry.cs;../Northwind.Client/Wire/WireLog.cs"
+             Link="Wire/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

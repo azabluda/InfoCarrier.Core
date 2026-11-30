@@ -26,7 +26,7 @@ The browser's Customers, Order, and Transfer pages demonstrate queries, related 
 and transactions. The inspector shows operations, sizes, elapsed time, and decoded payloads.
 The console also demonstrates lazy loading, which browser HTTP cannot support synchronously.
 
-The [MAUI sample](Northwind.Maui/README.md) runs the same pages and request inspector in a Windows app.
+The [MAUI sample](Northwind.Maui/README.md) demonstrates the same workflows with native Windows controls.
 
 ## Read more
 
