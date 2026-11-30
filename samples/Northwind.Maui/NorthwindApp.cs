@@ -13,12 +13,10 @@ internal sealed class NorthwindApp(IDbContextFactory<NorthwindContext> contexts,
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        var titleBar = new TitleBar { Title = "InfoCarrier.Core / Northwind", Icon = "iconLogo.targetsize-32.png" };
         var page = new NorthwindPage(_contexts, _wire);
         var window = new Window(page)
         {
-            Title = titleBar.Title,
-            TitleBar = titleBar,
+            Title = "InfoCarrier.Core / Northwind",
             MinimumWidth = 1000,
             MinimumHeight = 600,
         };
