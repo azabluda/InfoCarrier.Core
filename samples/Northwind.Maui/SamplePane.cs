@@ -18,9 +18,16 @@ internal abstract class SamplePane : ContentView
         Body = new VerticalStackLayout { Spacing = 14, Padding = new Thickness(24, 20) };
         Body.Add(heading);
         Body.Add(NorthwindUi.Text(description, muted: true));
-        Body.Add(_status);
+
+        var layout = new Grid
+        {
+            RowDefinitions = { new RowDefinition(GridLength.Star), new RowDefinition(GridLength.Auto) },
+        };
+        layout.Add(new ScrollView { Content = Body }, 0, 0);
+        _status.Margin = new Thickness(24, 6, 24, 10);
         _status.IsVisible = false;
-        Content = new ScrollView { Content = Body };
+        layout.Add(_status, 0, 1);
+        Content = layout;
     }
 
     protected VerticalStackLayout Body { get; }

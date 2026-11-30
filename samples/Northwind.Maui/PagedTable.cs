@@ -19,7 +19,7 @@ internal sealed class PagedTable : ContentView
     private readonly Label _empty = NorthwindUi.Text("No rows to display.", muted: true);
     private readonly ActivityIndicator _loading = new() { WidthRequest = 18, HeightRequest = 18 };
     private readonly Func<int, Task>? _openOrder;
-    private readonly (View Container, View[] Cells)[] _slots = new (View, View[])[PageSize];
+    private readonly (View Container, Label[] Cells, Button? Select)[] _slots = new (View, Label[], Button?)[PageSize];
     private IReadOnlyList<TableRow> _rows = [];
     private int? _selectedOrder;
     private bool _requesting;
@@ -81,19 +81,17 @@ internal sealed class PagedTable : ContentView
         _rows = rows;
         for (int i = 0; i < _slots.Length; i++)
         {
-            (View container, View[] cells) = _slots[i];
+            (View container, Label[] cells, Button? select) = _slots[i];
             if (i < rows.Count)
             {
                 for (int column = 0; column < cells.Length; column++)
                 {
-                    if (cells[column] is Label label)
-                    {
-                        label.Text = rows[i].Cells[column];
-                    }
-                    else if (cells[column] is Button button)
-                    {
-                        button.Text = rows[i].Cells[column];
-                    }
+                    cells[column].Text = rows[i].Cells[column];
+                }
+
+                if (select is not null)
+                {
+                    SemanticProperties.SetDescription(select, $"Order {rows[i].OrderId}, {rows[i].Cells[1]}, {rows[i].Cells[2]}");
                 }
             }
 
@@ -113,53 +111,61 @@ internal sealed class PagedTable : ContentView
     internal void SelectOrder(int? selected)
     {
         _selectedOrder = selected;
+        if (_openOrder is null)
+        {
+            return;
+        }
+
         for (int i = 0; i < _rows.Count; i++)
         {
-            if (_slots[i].Cells[0] is Button button)
-            {
-                NorthwindUi.Select(button, _rows[i].OrderId == selected);
-            }
+            NorthwindUi.ShadeRow(_slots[i].Container, i % 2 == 1, _rows[i].OrderId == selected);
         }
     }
 
-    private (View Container, View[] Cells) CreateSlot(int index)
+    private (View Container, Label[] Cells, Button? Select) CreateSlot(int index)
     {
         Grid grid = Row();
-        var cells = new View[_columns.Length];
+        var cells = new Label[_columns.Length];
         for (int column = 0; column < cells.Length; column++)
         {
-            if (column == 0 && _openOrder is { } openOrder)
-            {
-                Button order = NorthwindUi.Action("");
-                order.Clicked += async (_, _) =>
-                {
-                    if (!_requesting && index < _rows.Count && _rows[index].OrderId is int orderId)
-                    {
-                        await openOrder(orderId);
-                    }
-                };
-                cells[column] = order;
-            }
-            else
-            {
-                var label = NorthwindUi.Text();
-                label.LineBreakMode = LineBreakMode.TailTruncation;
-                cells[column] = label;
-            }
-
-            grid.Add(cells[column], column, 0);
+            var label = NorthwindUi.Text();
+            label.LineBreakMode = LineBreakMode.TailTruncation;
+            cells[column] = label;
+            grid.Add(label, column, 0);
         }
 
-        if (index % 2 == 1)
-        {
-            NorthwindUi.AlternateRow(grid);
-        }
-
-        return (new VerticalStackLayout
+        var container = new Grid
         {
             IsVisible = false,
-            Children = { NorthwindUi.Divider(), grid },
-        }, cells);
+            RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) },
+        };
+        container.Add(NorthwindUi.Divider(), 0, 0);
+        container.Add(grid, 0, 1);
+        NorthwindUi.ShadeRow(container, index % 2 == 1);
+        if (_openOrder is not { } openOrder)
+        {
+            return (container, cells, null);
+        }
+
+        var select = new Button
+        {
+            AutomationId = $"OrderRow{index + 1}",
+            BackgroundColor = Colors.Transparent,
+            BorderWidth = 0,
+            Padding = 0,
+            HorizontalOptions = LayoutOptions.Fill,
+            VerticalOptions = LayoutOptions.Fill,
+        };
+        select.Clicked += async (_, _) =>
+        {
+            if (!_requesting && index < _rows.Count && _rows[index].OrderId is int orderId)
+            {
+                await openOrder(orderId);
+            }
+        };
+        Grid.SetRowSpan(select, 2);
+        container.Add(select, 0, 0);
+        return (container, cells, select);
     }
 
     private Grid Row()

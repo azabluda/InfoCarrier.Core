@@ -34,7 +34,7 @@
         <details class="wire-entry" @key="entry.Sequence">
             <summary>
                 <span class="wire-seq">#@entry.Sequence</span>
-                <span class="wire-op-tag @TagClass(entry)">@Emoji(entry) @entry.Operation</span>
+                <span class="wire-op-tag @TagClass(entry)">@entry.OperationIcon @entry.Operation</span>
                 @if (entry.Fault is not null)
                 {
                     <span class="wire-op">⚠️ fault</span>
@@ -77,19 +77,6 @@
     // on rather than from an event handler Blazor already owns.
     private void OnChanged()
         => InvokeAsync(StateHasChanged);
-
-    // Emoji rather than an icon package: one glyph per operation kind makes twenty rows scannable
-    // at a glance, which is the panel's whole job.
-    private static string Emoji(WireEntry entry)
-        => entry.Operation switch
-        {
-            InfoCarrier.Core.Common.InfoCarrierOperation.Query => "🔍",
-            InfoCarrier.Core.Common.InfoCarrierOperation.SaveChanges => "💾",
-            InfoCarrier.Core.Common.InfoCarrierOperation.BeginTransaction => "🔓",
-            InfoCarrier.Core.Common.InfoCarrierOperation.CommitTransaction => "✔️",
-            InfoCarrier.Core.Common.InfoCarrierOperation.RollbackTransaction => "↩️",
-            _ => "📍",
-        };
 
     private static string TagClass(WireEntry entry)
         => entry.Operation switch

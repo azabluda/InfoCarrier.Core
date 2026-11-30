@@ -104,8 +104,8 @@ internal sealed class WirePanel : ContentView
 
     private Border CreateCard(WireEntry entry)
     {
-        string fault = entry.Fault is null ? "" : " · Fault";
-        Button summary = NorthwindUi.Action($"#{entry.Sequence}  {entry.Operation}{fault}  ·  {entry.Duration.TotalMilliseconds:F0} ms");
+        string fault = entry.Fault is null ? "" : " · ⚠️ Fault";
+        Button summary = NorthwindUi.Action($"#{entry.Sequence}  {entry.OperationIcon} {entry.Operation}{fault}  ·  {entry.Duration.TotalMilliseconds:F0} ms");
         summary.AutomationId = $"Wire{entry.Sequence}";
         summary.BorderWidth = 0;
         summary.HorizontalOptions = LayoutOptions.Fill;

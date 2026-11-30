@@ -16,6 +16,8 @@ internal static class NorthwindUi
     private static readonly Color DarkMuted = Color.FromArgb("#BDBDBD");
     private static readonly Color LightStroke = Color.FromArgb("#DADADA");
     private static readonly Color DarkStroke = Color.FromArgb("#484848");
+    private static readonly Color LightSelected = Color.FromArgb("#E6F2FC");
+    private static readonly Color DarkSelected = Color.FromArgb("#163A58");
 
     internal static void Surface(VisualElement view) =>
         view.SetAppThemeColor(VisualElement.BackgroundColorProperty, LightSurface, DarkSurface);
@@ -23,8 +25,10 @@ internal static class NorthwindUi
     internal static void Canvas(VisualElement view) =>
         view.SetAppThemeColor(VisualElement.BackgroundColorProperty, Color.FromArgb("#F5F5F5"), Color.FromArgb("#202020"));
 
-    internal static void AlternateRow(VisualElement view) =>
-        view.SetAppThemeColor(VisualElement.BackgroundColorProperty, Color.FromArgb("#F8F9FB"), Color.FromArgb("#2D2D2D"));
+    internal static void ShadeRow(VisualElement view, bool alternate, bool selected = false) =>
+        view.SetAppThemeColor(VisualElement.BackgroundColorProperty,
+            selected ? LightSelected : alternate ? Color.FromArgb("#F8F9FB") : Colors.Transparent,
+            selected ? DarkSelected : alternate ? Color.FromArgb("#2D2D2D") : Colors.Transparent);
 
     internal static Label Text(string text = "", double size = 14, bool bold = false, bool muted = false)
     {
@@ -82,8 +86,8 @@ internal static class NorthwindUi
     internal static void Select(Button button, bool selected)
     {
         button.SetAppThemeColor(Button.BackgroundColorProperty,
-            selected ? Color.FromArgb("#E6F2FC") : LightSurface,
-            selected ? Color.FromArgb("#163A58") : DarkSurface);
+            selected ? LightSelected : LightSurface,
+            selected ? DarkSelected : DarkSurface);
     }
 
     internal static BoxView Divider()

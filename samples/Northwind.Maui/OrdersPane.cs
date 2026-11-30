@@ -22,7 +22,7 @@ internal sealed class OrdersPane : SamplePane
     private bool _wide;
 
     internal OrdersPane(IDbContextFactory<NorthwindContext> contexts)
-        : base(NorthwindUi.OrdersTitle, "Open an order, load its related data on demand, then save several edits together.")
+        : base(NorthwindUi.OrdersTitle, "Select a row to open its order. Load related data on demand and save several edits together.")
     {
         _contexts = contexts;
         _table = new PagedTable(["Order", "Customer", "Placed"], [1, 2.4, 1.65], SelectAsync);
