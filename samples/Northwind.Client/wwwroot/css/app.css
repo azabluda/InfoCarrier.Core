@@ -598,14 +598,39 @@ code {
 
 @media (max-width: 1200px) {
     .app-shell {
-        grid-template-columns: 200px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) clamp(15rem, 32vw, 26rem);
+        grid-template-rows: 52px auto minmax(0, 1fr);
         grid-template-areas:
             "header header"
-            "nav    main";
+            "nav    nav"
+            "main   wire";
     }
 
-    /* Docking a 30rem panel on a narrow screen squeezes the content it exists to explain. */
+    .app-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        border-bottom: 1px solid var(--colorNeutralStroke2);
+    }
+
+    .app-main {
+        padding-inline: 1rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 52px auto minmax(0, 1fr) minmax(7rem, 30vh);
+        grid-template-areas:
+            "header"
+            "nav"
+            "main"
+            "wire";
+    }
+
     .app-wire {
-        display: none;
+        border-left: 0;
+        border-top: 1px solid var(--colorNeutralStroke2);
     }
 }

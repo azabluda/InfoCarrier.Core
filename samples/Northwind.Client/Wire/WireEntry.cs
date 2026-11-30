@@ -9,7 +9,7 @@ namespace Northwind.Client.Wire;
 /// </summary>
 public sealed record WireEntry
 {
-    /// <summary>1-based, in the order the client issued them. Never reused.</summary>
+    /// <summary>1-based, in the order the log recorded them. Never reused.</summary>
     public required int Sequence { get; init; }
 
     /// <summary>Which of the nine operations this was.</summary>

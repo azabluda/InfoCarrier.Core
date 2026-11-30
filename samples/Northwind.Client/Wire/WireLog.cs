@@ -17,6 +17,7 @@ public sealed class WireLog
     /// <summary>How many entries the panel keeps.</summary>
     public const int Capacity = 20;
 
+    private readonly Lock _gate = new();
     private readonly List<WireEntry> _entries = [];
     private int _sequence;
 
@@ -26,10 +27,28 @@ public sealed class WireLog
     public event Action? Changed;
 
     /// <summary>The entries, newest first.</summary>
-    public IReadOnlyList<WireEntry> Entries => _entries;
+    public IReadOnlyList<WireEntry> Entries
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _entries.ToArray();
+            }
+        }
+    }
 
     /// <summary>How many round trips have happened in total, including ones aged out of the ring.</summary>
-    public int Sequence => _sequence;
+    public int Sequence
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _sequence;
+            }
+        }
+    }
 
     /// <summary>Records one completed round trip.</summary>
     public void Record(
@@ -38,9 +57,9 @@ public sealed class WireLog
         int requestBytes,
         int responseBytes,
         TimeSpan duration)
-        => Add(new WireEntry
+        => Add(sequence => new WireEntry
         {
-            Sequence = ++_sequence,
+            Sequence = sequence,
             Operation = request.Operation,
             RequestBytes = requestBytes,
             ResponseBytes = responseBytes,
@@ -58,9 +77,9 @@ public sealed class WireLog
     ///     Records a round trip the transport could not complete — no response envelope exists.
     /// </summary>
     public void RecordFailure(InfoCarrierEnvelope request, int requestBytes, TimeSpan duration, Exception exception)
-        => Add(new WireEntry
+        => Add(sequence => new WireEntry
         {
-            Sequence = ++_sequence,
+            Sequence = sequence,
             Operation = request.Operation,
             RequestBytes = requestBytes,
             ResponseBytes = 0,
@@ -73,17 +92,24 @@ public sealed class WireLog
     /// <summary>Empties the panel. Does not reset <see cref="Sequence" />.</summary>
     public void Clear()
     {
-        _entries.Clear();
+        lock (_gate)
+        {
+            _entries.Clear();
+        }
+
         Changed?.Invoke();
     }
 
-    private void Add(WireEntry entry)
+    private void Add(Func<int, WireEntry> createEntry)
     {
-        _entries.Insert(0, entry);
-
-        if (_entries.Count > Capacity)
+        lock (_gate)
         {
-            _entries.RemoveRange(Capacity, _entries.Count - Capacity);
+            _entries.Insert(0, createEntry(++_sequence));
+
+            if (_entries.Count > Capacity)
+            {
+                _entries.RemoveAt(Capacity);
+            }
         }
 
         Changed?.Invoke();

@@ -129,12 +129,9 @@
         }
 
         <p class="page-note">
-            The loads here are <code>LoadAsync</code> rather than a bare <code>order.Customer</code>,
-            and in a browser that is forced: a navigation getter is synchronous, so automatic lazy
-            loading would have to block on the round trip, and a single-threaded WebAssembly runtime
-            cannot block. This client therefore does not enable lazy-loading proxies at all, so an
-            unloaded navigation is simply <code>null</code>. The server does enable them; it is not
-            a browser.
+            Both clients use <code>LoadAsync</code> to fetch related data on demand. A navigation
+            getter is synchronous, so automatic lazy loading would block on the request. The
+            single-threaded WebAssembly client cannot block while it waits for the server.
         </p>
     </div>
 </div>
@@ -282,7 +279,7 @@
     // had already gone out -- the panel showed the round trip and the value never arrived.
     // `ILazyLoader.Load()` is synchronous too, so injecting a loader instead fails identically.
     //
-    // Program.cs therefore does not enable proxies on the client at all, which turns that
+    // The sample therefore omits proxies from the client configuration, which turns that
     // confusing failure into a plain `null`. `LoadAsync` is the same lazy load with the await made
     // visible: the navigation is still not fetched by the original query, and asking for it still
     // costs exactly one round trip -- which is the point this page exists to make.

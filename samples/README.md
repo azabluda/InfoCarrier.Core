@@ -1,6 +1,6 @@
 # Northwind samples
 
-The Northwind samples are a SQLite server with browser and console clients.
+The Northwind samples are a SQLite server with browser, console, and .NET MAUI clients.
 This checkout uses version 11 development code and Entity Framework Core 11.
 For the published sample, use tag `v10.3.0` and its matching instructions.
 
@@ -25,6 +25,8 @@ Edits persist. Stop the server before deleting that sample database to reset it.
 The browser's Customers, Order, and Transfer pages demonstrate queries, related data, saves,
 and transactions. The inspector shows operations, sizes, elapsed time, and decoded payloads.
 The console also demonstrates lazy loading, which browser HTTP cannot support synchronously.
+
+The [MAUI sample](Northwind.Maui/README.md) runs the same pages and request inspector in a Windows app.
 
 ## Read more
 

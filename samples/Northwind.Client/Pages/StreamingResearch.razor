@@ -6,6 +6,11 @@
 
 <h1>Streaming research</h1>
 
+@if (!OperatingSystem.IsBrowser())
+{
+    <p>The streaming option applies to WebAssembly. This client uses the native HTTP handler.</p>
+}
+
 @if (_results is null)
 {
     <p id="streaming-status">Running</p>
@@ -41,7 +46,7 @@ else
 }
 
 @code {
-    private IReadOnlyList<BrowserStreamingProbe.Result>? _results;
+    private BrowserStreamingProbe.Result[]? _results;
 
     protected override async Task OnInitializedAsync()
     {
