@@ -1,6 +1,5 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Northwind.Shared;
 using Northwind.Shared.Model;
@@ -14,43 +13,20 @@ internal sealed record OrderRow(int Id, string Company, DateTime Placed)
 
 internal sealed class OrderLine : ViewModel
 {
-    private string _text;
-    private int _stepValue;
+    private double? _value;
 
     internal OrderLine(OrderDetail detail)
     {
         Detail = detail;
-        _stepValue = detail.Quantity;
-        _text = detail.Quantity.ToString(CultureInfo.CurrentCulture);
+        _value = detail.Quantity;
     }
 
     internal OrderDetail Detail { get; }
-    internal int? Quantity => int.TryParse(Text, NumberStyles.None, CultureInfo.CurrentCulture, out int quantity) ? quantity : null;
+    internal int? Quantity => Value is double value && value >= 0 && value <= int.MaxValue && value == Math.Truncate(value)
+        ? (int)value
+        : null;
     public string Product => $"Product {Detail.ProductId} · {Detail.UnitPrice:N2}";
-    public string Text
-    {
-        get => _text;
-        set
-        {
-            if (Set(ref _text, value) && Quantity is int quantity && quantity != _stepValue)
-            {
-                _stepValue = quantity;
-                Notify(nameof(StepValue));
-            }
-        }
-    }
-
-    public double StepValue
-    {
-        get => _stepValue;
-        set
-        {
-            if ((int)value != _stepValue)
-            {
-                Text = ((int)value).ToString(CultureInfo.CurrentCulture);
-            }
-        }
-    }
+    public double? Value { get => _value; set => Set(ref _value, value); }
 }
 
 internal sealed class OrdersViewModel(IDbContextFactory<NorthwindContext> contexts) : PagedViewModel<OrderRow>(contexts)
@@ -130,7 +106,7 @@ internal sealed class OrdersViewModel(IDbContextFactory<NorthwindContext> contex
         {
             line.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName == nameof(OrderLine.Text))
+                if (args.PropertyName == nameof(OrderLine.Value))
                 {
                     if (line.Quantity is int quantity)
                     {

@@ -3,16 +3,27 @@
 using Microsoft.EntityFrameworkCore;
 using Northwind.Client.Wire;
 using Northwind.Shared;
+using Syncfusion.Maui.Toolkit.Themes;
 
 namespace Northwind.Maui;
 
-internal sealed class NorthwindApp(IDbContextFactory<NorthwindContext> contexts, WireLog wire) : Application
+internal sealed class NorthwindApp : Application
 {
-    private readonly IDbContextFactory<NorthwindContext> _contexts = contexts;
-    private readonly WireLog _wire = wire;
+    private readonly IDbContextFactory<NorthwindContext> _contexts;
+    private readonly WireLog _wire;
+    private readonly SyncfusionThemeResourceDictionary _toolkitTheme = new();
+
+    public NorthwindApp(IDbContextFactory<NorthwindContext> contexts, WireLog wire)
+    {
+        _contexts = contexts;
+        _wire = wire;
+        Resources.MergedDictionaries.Add(_toolkitTheme);
+        RequestedThemeChanged += (_, args) => ApplyToolkitTheme(args.RequestedTheme);
+    }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
+        ApplyToolkitTheme(RequestedTheme);
         var page = new NorthwindPage(_contexts, _wire);
         var window = new Window(page)
         {
@@ -24,4 +35,7 @@ internal sealed class NorthwindApp(IDbContextFactory<NorthwindContext> contexts,
         window.Destroying += async (_, _) => await page.CloseAsync();
         return window;
     }
+
+    private void ApplyToolkitTheme(AppTheme theme) =>
+        _toolkitTheme.VisualTheme = theme == AppTheme.Dark ? SfVisuals.MaterialDark : SfVisuals.MaterialLight;
 }

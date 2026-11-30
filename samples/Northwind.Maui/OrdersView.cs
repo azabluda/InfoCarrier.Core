@@ -1,5 +1,8 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
+using Syncfusion.Maui.Toolkit.NumericEntry;
+using Syncfusion.Maui.Toolkit.NumericUpDown;
+
 namespace Northwind.Maui;
 
 internal sealed class OrdersView : ContentView
@@ -116,21 +119,29 @@ internal sealed class OrdersView : ContentView
     private static Grid CreateQuantity(OrderLine line)
     {
         int productId = line.Detail.ProductId;
-        var entry = new Entry { Keyboard = Keyboard.Numeric, AutomationId = $"Quantity{productId}" };
-        var stepper = new Stepper { Minimum = 0, Maximum = int.MaxValue, Increment = 1, AutomationId = $"QuantityStep{productId}" };
-        SemanticProperties.SetDescription(entry, $"Quantity for product {productId}");
-        SemanticProperties.SetDescription(stepper, $"Adjust quantity for product {productId}");
-        entry.SetBinding(Entry.TextProperty, nameof(OrderLine.Text), BindingMode.TwoWay);
-        stepper.SetBinding(Stepper.ValueProperty, nameof(OrderLine.StepValue), BindingMode.TwoWay);
+        var quantity = new SfNumericUpDown
+        {
+            AutomationId = $"Quantity{productId}",
+            Minimum = 0,
+            Maximum = int.MaxValue,
+            MaximumNumberDecimalDigits = 0,
+            CustomFormat = "0",
+            SmallChange = 1,
+            ValueChangeMode = ValueChangeMode.OnKeyFocus,
+            UpDownPlacementMode = NumericUpDownPlacementMode.InlineVertical,
+            WidthRequest = 132,
+            HeightRequest = 38,
+        };
+        SemanticProperties.SetDescription(quantity, $"Quantity for product {productId}");
+        quantity.SetBinding(SfNumericUpDown.ValueProperty, nameof(OrderLine.Value), BindingMode.TwoWay);
         var row = new Grid
         {
             BindingContext = line,
             ColumnSpacing = 6,
-            ColumnDefinitions = { new(GridLength.Star), new(66), new(GridLength.Auto) },
+            ColumnDefinitions = { new(GridLength.Star), new(GridLength.Auto) },
         };
         row.Add(new Label { Text = line.Product, VerticalTextAlignment = TextAlignment.Center });
-        row.Add(entry, 1);
-        row.Add(stepper, 2);
+        row.Add(quantity, 1);
         return row;
     }
 }
