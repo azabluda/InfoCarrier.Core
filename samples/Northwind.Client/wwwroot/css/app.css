@@ -133,6 +133,26 @@ body {
     outline-offset: -2px;
 }
 
+/* Scroll regions can receive focus even when they have no explicit tabindex. */
+.app-shell :where([role="gridcell"], .app-nav, .app-main, .wire-list, .wire-json):focus {
+    outline: none;
+}
+
+.app-shell :where(.app-nav, .app-main, .wire-list, .wire-json):focus-visible {
+    box-shadow: inset 2px 0 var(--colorBrandForeground1, Highlight);
+}
+
+.app-shell [role="gridcell"]:focus-visible {
+    box-shadow: inset 0 -2px var(--colorBrandForeground1, Highlight);
+}
+
+@media (forced-colors: active) {
+    .app-shell :where([role="gridcell"], .app-nav, .app-main, .wire-list, .wire-json):focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+}
+
 /* ----------------------------------------------------------------- main */
 
 .app-main {
@@ -258,21 +278,6 @@ code {
     border: 1px solid var(--colorNeutralStroke2);
     border-radius: 8px;
     padding: 0.25rem 0.5rem 0.5rem;
-}
-
-.grid-wrap [role="gridcell"]:focus {
-    outline: none;
-}
-
-.grid-wrap [role="gridcell"]:focus-visible {
-    box-shadow: inset 0 -2px var(--colorBrandForeground1, Highlight);
-}
-
-@media (forced-colors: active) {
-    .grid-wrap [role="gridcell"]:focus-visible {
-        outline: 2px solid Highlight;
-        outline-offset: -2px;
-    }
 }
 
 .grid-foot {
