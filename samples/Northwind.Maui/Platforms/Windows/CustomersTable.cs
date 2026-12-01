@@ -1,6 +1,7 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
 using System.ComponentModel;
+using Northwind.Maui.Customers;
 using WinUI.TableView;
 using TableView = WinUI.TableView.TableView;
 

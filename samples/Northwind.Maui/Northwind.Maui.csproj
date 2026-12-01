@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <MauiIcon Include="../../docs/assets/icon.png" BaseSize="128,128" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Maui.Controls" />
     <PackageReference Include="Syncfusion.Maui.Toolkit" />
     <PackageReference Include="WinUI.TableView" />

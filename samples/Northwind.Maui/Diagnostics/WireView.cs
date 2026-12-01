@@ -1,31 +1,27 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
-using System.Collections.ObjectModel;
 using Northwind.Client.Wire;
 using Syncfusion.Maui.Toolkit.Expander;
 
-namespace Northwind.Maui;
+namespace Northwind.Maui.Diagnostics;
 
 internal sealed class WireView : ContentView
 {
-    private readonly WireLog _log;
-    private readonly ObservableCollection<WireEntry> _entries = [];
-    private readonly Label _count = new();
-    private readonly Label _empty = new() { Text = "No requests to display." };
-    private bool _detached;
-
-    internal WireView(WireLog log)
+    internal WireView(WireLogViewModel model)
     {
-        _log = log;
-        Button clear = SampleViews.Action("Clear log");
-        clear.Clicked += (_, _) => _log.Clear();
+        BindingContext = model;
+        Button clear = SampleViews.BoundAction("Clear log", nameof(WireLogViewModel.ClearCommand));
+        var count = new Label();
+        count.SetBinding(Label.TextProperty, nameof(WireLogViewModel.CountText));
+        var empty = new Label { Text = "No requests to display." };
+        empty.SetBinding(IsVisibleProperty, nameof(WireLogViewModel.IsEmpty));
         var toolbar = new Grid { ColumnDefinitions = { new(GridLength.Star), new(GridLength.Auto) } };
         toolbar.Add(SampleViews.Title("📡 Wire log", 18));
         toolbar.Add(clear, 1);
 
         var rows = new VerticalStackLayout { Spacing = 4, AutomationId = "WireList" };
         BindableLayout.SetItemTemplate(rows, new DataTemplate(CreateExpander));
-        BindableLayout.SetItemsSource(rows, _entries);
+        rows.SetBinding(BindableLayout.ItemsSourceProperty, nameof(WireLogViewModel.Entries));
         var layout = new Grid
         {
             Padding = 12,
@@ -33,15 +29,12 @@ internal sealed class WireView : ContentView
             RowDefinitions = { new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star) },
         };
         layout.Add(toolbar);
-        layout.Add(_count, 0, 1);
+        layout.Add(count, 0, 1);
         layout.Add(new ScrollView
         {
-            Content = new VerticalStackLayout { Children = { _empty, rows } },
+            Content = new VerticalStackLayout { Children = { empty, rows } },
         }, 0, 2);
         Content = layout;
-
-        _log.Changed += OnLogChanged;
-        Refresh();
     }
 
     private static SfExpander CreateExpander()
@@ -115,40 +108,5 @@ internal sealed class WireView : ContentView
             SemanticProperties.SetDescription(editor, $"{title} payload");
             body.Add(editor);
         }
-    }
-
-    internal void Detach()
-    {
-        _detached = true;
-        _log.Changed -= OnLogChanged;
-    }
-
-    private void OnLogChanged() => Dispatcher.Dispatch(() =>
-    {
-        if (!_detached)
-        {
-            Refresh();
-        }
-    });
-
-    private void Refresh()
-    {
-        int count = _log.Sequence;
-        _count.Text = $"{count} round trip{(count == 1 ? "" : "s")}";
-        IReadOnlyList<WireEntry> current = _log.Entries;
-        while (_entries.Count > 0 && (current.Count == 0 || _entries[^1].Sequence < current[^1].Sequence))
-        {
-            _entries.RemoveAt(_entries.Count - 1);
-        }
-
-        for (int i = 0; i < current.Count; i++)
-        {
-            if (i == _entries.Count || _entries[i].Sequence != current[i].Sequence)
-            {
-                _entries.Insert(i, current[i]);
-            }
-        }
-
-        _empty.IsVisible = current.Count == 0;
     }
 }

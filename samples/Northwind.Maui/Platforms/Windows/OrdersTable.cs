@@ -1,6 +1,7 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
 using System.ComponentModel;
+using Northwind.Maui.Orders;
 using NativeSelectionChangedEventArgs = Microsoft.UI.Xaml.Controls.SelectionChangedEventArgs;
 using TableView = WinUI.TableView.TableView;
 

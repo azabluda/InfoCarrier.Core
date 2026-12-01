@@ -1,33 +1,13 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using Northwind.Shared;
 
 namespace Northwind.Maui;
 
-internal abstract class ViewModel : INotifyPropertyChanged
-{
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    protected void Notify([CallerMemberName] string? property = null) =>
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
-
-    protected bool Set<T>(ref T field, T value, [CallerMemberName] string? property = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
-        {
-            return false;
-        }
-
-        field = value;
-        Notify(property);
-        return true;
-    }
-}
-
-internal abstract class SampleViewModel(IDbContextFactory<NorthwindContext> contexts) : ViewModel, IAsyncDisposable
+internal abstract class SampleViewModel(IDbContextFactory<NorthwindContext> contexts) : ObservableObject, IAsyncDisposable
 {
     private readonly CancellationTokenSource _lifetime = new();
     private Task _operation = Task.CompletedTask;
@@ -36,8 +16,21 @@ internal abstract class SampleViewModel(IDbContextFactory<NorthwindContext> cont
     private string? _status;
 
     protected IDbContextFactory<NorthwindContext> Contexts { get; } = contexts;
-    public bool Busy { get => _busy; private set => Set(ref _busy, value); }
-    public string? Status { get => _status; protected set => Set(ref _status, value); }
+    public bool Busy
+    {
+        get => _busy;
+        private set
+        {
+            if (SetProperty(ref _busy, value))
+            {
+                OnBusyChanged();
+            }
+        }
+    }
+
+    public string? Status { get => _status; protected set => SetProperty(ref _status, value); }
+
+    protected virtual void OnBusyChanged() { }
 
     protected Task RunAsync(Func<CancellationToken, Task> action)
     {
@@ -84,7 +77,7 @@ internal abstract class SampleViewModel(IDbContextFactory<NorthwindContext> cont
     protected virtual ValueTask ReleaseAsync() => ValueTask.CompletedTask;
 }
 
-internal abstract class PagedViewModel<T>(IDbContextFactory<NorthwindContext> contexts) : SampleViewModel(contexts)
+internal abstract partial class PagedViewModel<T>(IDbContextFactory<NorthwindContext> contexts) : SampleViewModel(contexts)
 {
     protected const int PageSize = 12;
     private int _page;
@@ -93,15 +86,23 @@ internal abstract class PagedViewModel<T>(IDbContextFactory<NorthwindContext> co
 
     public IReadOnlyList<T> Rows => _rows;
     public string PageText => $"{_total:N0} {(_total == 1 ? "row" : "rows")} · Page {_page + 1} of {Math.Max(1, (_total + PageSize - 1) / PageSize)}";
-    public bool HasPrevious => _page > 0;
-    public bool HasNext => (_page + 1) * PageSize < _total;
+    private bool CanGoBack => !Busy && _page > 0;
+    private bool CanGoForward => !Busy && (_page + 1) * PageSize < _total;
     public int SortColumn { get; private set; }
     public bool Descending { get; private set; }
 
-    public Task FirstAsync() => HasPrevious ? RunAsync(token => LoadAsync(0, SortColumn, Descending, token)) : Task.CompletedTask;
-    public Task PreviousAsync() => HasPrevious ? RunAsync(token => LoadAsync(_page - 1, SortColumn, Descending, token)) : Task.CompletedTask;
-    public Task NextAsync() => HasNext ? RunAsync(token => LoadAsync(_page + 1, SortColumn, Descending, token)) : Task.CompletedTask;
-    public Task LastAsync() => HasNext ? RunAsync(token => LoadAsync((_total - 1) / PageSize, SortColumn, Descending, token)) : Task.CompletedTask;
+    [RelayCommand(CanExecute = nameof(CanGoBack))]
+    private Task FirstAsync() => CanGoBack ? RunAsync(token => LoadAsync(0, SortColumn, Descending, token)) : Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanGoBack))]
+    private Task PreviousAsync() => CanGoBack ? RunAsync(token => LoadAsync(_page - 1, SortColumn, Descending, token)) : Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanGoForward))]
+    private Task NextAsync() => CanGoForward ? RunAsync(token => LoadAsync(_page + 1, SortColumn, Descending, token)) : Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanGoForward))]
+    private Task LastAsync() => CanGoForward ? RunAsync(token => LoadAsync((_total - 1) / PageSize, SortColumn, Descending, token)) : Task.CompletedTask;
+
     public Task SortAsync(int column, bool descending) => RunAsync(token => LoadAsync(0, column, descending, token));
 
     protected abstract Task LoadAsync(int page, int sort, bool descending, CancellationToken token);
@@ -113,10 +114,19 @@ internal abstract class PagedViewModel<T>(IDbContextFactory<NorthwindContext> co
         _page = page;
         SortColumn = sort;
         Descending = descending;
-        Notify(nameof(Rows));
-        Notify(nameof(PageText));
-        Notify(nameof(HasNext));
-        Notify(nameof(HasPrevious));
+        OnPropertyChanged(nameof(Rows));
+        OnPropertyChanged(nameof(PageText));
+        RefreshPagerCommands();
+    }
+
+    protected override void OnBusyChanged() => RefreshPagerCommands();
+
+    private void RefreshPagerCommands()
+    {
+        FirstCommand.NotifyCanExecuteChanged();
+        PreviousCommand.NotifyCanExecuteChanged();
+        NextCommand.NotifyCanExecuteChanged();
+        LastCommand.NotifyCanExecuteChanged();
     }
 
     protected static IOrderedQueryable<TEntity> Ordered<TEntity, TKey>(IQueryable<TEntity> query,

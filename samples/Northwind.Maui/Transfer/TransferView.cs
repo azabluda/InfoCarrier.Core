@@ -1,6 +1,6 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
-namespace Northwind.Maui;
+namespace Northwind.Maui.Transfer;
 
 internal sealed class TransferView : ContentView
 {
@@ -10,31 +10,16 @@ internal sealed class TransferView : ContentView
             ItemDisplayBinding = new Binding(nameof(CustomerOption.Company)) };
         var forceFailure = new CheckBox { AutomationId = "ForceTransferFailure" };
         SemanticProperties.SetDescription(forceFailure, "Force a failure part-way");
-        Button transfer = SampleViews.Action("Transfer order");
-        transfer.Clicked += async (_, _) =>
-        {
-            if (target.SelectedItem is CustomerOption customer)
-            {
-                await model.TransferAsync(customer, forceFailure.IsChecked);
-            }
-        };
-        target.SelectedIndexChanged += (_, _) => transfer.IsEnabled = !model.Busy && target.SelectedIndex >= 0;
+        target.SetBinding(Picker.ItemsSourceProperty, nameof(TransferViewModel.Customers));
+        target.SetBinding(Picker.SelectedItemProperty, nameof(TransferViewModel.SelectedCustomer), BindingMode.TwoWay);
+        target.SetBinding(IsEnabledProperty, nameof(TransferViewModel.CanEditTransfer));
+        forceFailure.SetBinding(CheckBox.IsCheckedProperty, nameof(TransferViewModel.ForceFailure), BindingMode.TwoWay);
+        forceFailure.SetBinding(IsEnabledProperty, nameof(TransferViewModel.CanEditTransfer));
+        Button transfer = SampleViews.BoundAction("Transfer order", nameof(TransferViewModel.TransferCommand));
         var customerId = new Label();
-        customerId.SetBinding(Label.TextProperty, nameof(model.CustomerId), stringFormat: "Order 1 customer: {0}");
+        customerId.SetBinding(Label.TextProperty, nameof(TransferViewModel.CustomerId), stringFormat: "Order 1 customer: {0}");
         var stock = new Label();
-        stock.SetBinding(Label.TextProperty, nameof(model.Stock), stringFormat: "Chai units in stock: {0}");
-        model.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(model.Customers))
-            {
-                target.ItemsSource = model.Customers.ToList();
-                target.SelectedItem = model.Customers.FirstOrDefault(customer => customer.Id == "ANATR");
-            }
-
-            target.IsEnabled = forceFailure.IsEnabled = !model.Busy;
-            transfer.IsEnabled = !model.Busy && target.SelectedIndex >= 0;
-        };
-        transfer.IsEnabled = false;
+        stock.SetBinding(Label.TextProperty, nameof(TransferViewModel.Stock), stringFormat: "Chai units in stock: {0}");
         var body = new VerticalStackLayout
         {
             Spacing = 10,

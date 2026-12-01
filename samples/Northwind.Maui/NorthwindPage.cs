@@ -1,8 +1,13 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using Northwind.Client.Wire;
 using Northwind.Shared;
+using Northwind.Maui.Customers;
+using Northwind.Maui.Diagnostics;
+using Northwind.Maui.Orders;
+using Northwind.Maui.Transfer;
 
 namespace Northwind.Maui;
 
@@ -11,7 +16,7 @@ internal sealed class NorthwindPage : ContentPage
     private readonly IDbContextFactory<NorthwindContext> _contexts;
     private readonly VerticalStackLayout _navigation = new() { Padding = 12, Spacing = 6 };
     private readonly ContentView _content = new();
-    private readonly WireView _wire;
+    private readonly WireLogViewModel _wire;
     private SampleViewModel? _model;
     private Task _navigationTask = Task.CompletedTask;
     private int _selected = -1;
@@ -20,7 +25,7 @@ internal sealed class NorthwindPage : ContentPage
     internal NorthwindPage(IDbContextFactory<NorthwindContext> contexts, WireLog wire)
     {
         _contexts = contexts;
-        _wire = new WireView(wire);
+        _wire = new WireLogViewModel(wire, Dispatcher);
         AddNavigation("👥 Customers", "CustomersTab", 0);
         AddNavigation("🧾 Order", "OrdersTab", 1);
         AddNavigation("🔄 Transfer", "TransferTab", 2);
@@ -31,15 +36,19 @@ internal sealed class NorthwindPage : ContentPage
         };
         layout.Add(_navigation);
         layout.Add(_content, 1);
-        layout.Add(_wire, 2);
+        layout.Add(new WireView(_wire), 2);
         Content = layout;
         Loaded += async (_, _) => await NavigateAsync(0);
     }
 
     private void AddNavigation(string text, string id, int index)
     {
-        var button = new Button { Text = text, AutomationId = id };
-        button.Clicked += async (_, _) => await NavigateAsync(index);
+        var button = new Button
+        {
+            Text = text,
+            AutomationId = id,
+            Command = new AsyncRelayCommand(() => NavigateAsync(index)),
+        };
         _navigation.Add(button);
     }
 
@@ -101,7 +110,7 @@ internal sealed class NorthwindPage : ContentPage
     internal async Task CloseAsync()
     {
         _closed = true;
-        _wire.Detach();
+        _wire.Dispose();
         if (_model is not null)
         {
             await _model.DisposeAsync();

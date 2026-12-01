@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Northwind.Shared;
 using Northwind.Shared.Model;
 
-namespace Northwind.Maui;
+namespace Northwind.Maui.Customers;
 
 [WinRT.GeneratedBindableCustomProperty]
 internal sealed partial record CustomerRow(string Id, string Company, string? City, string? Country)
@@ -31,7 +31,7 @@ internal sealed class CustomersViewModel(IDbContextFactory<NorthwindContext> con
         var values = await context.Customers.Select(c => new { c.CompanyName, c.Country }).Distinct().ToListAsync(token);
         Companies = Choices(values.Select(c => c.CompanyName));
         Countries = Choices(values.Select(c => c.Country));
-        Notify(nameof(Companies));
+        OnPropertyChanged(nameof(Companies));
     });
 
     private static string?[] Choices(IEnumerable<string?> values) =>

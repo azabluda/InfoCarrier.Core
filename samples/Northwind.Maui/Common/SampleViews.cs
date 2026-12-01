@@ -12,12 +12,14 @@ internal static class SampleViews
         VerticalTextAlignment = TextAlignment.Center,
     };
 
-    internal static Button Action(string text, string? id = null) => new()
+    internal static Button BoundAction(string text, string commandPath, string? id = null)
     {
-        Text = text, AutomationId = id, HorizontalOptions = LayoutOptions.Start,
-    };
+        var button = new Button { Text = text, AutomationId = id, HorizontalOptions = LayoutOptions.Start };
+        button.SetBinding(Button.CommandProperty, commandPath);
+        return button;
+    }
 
-    internal static Grid Pane(string title, string description, object model, View content)
+    internal static Grid Pane(string title, string description, SampleViewModel model, View content)
     {
         var heading = Title(title);
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level1);
@@ -42,18 +44,14 @@ internal static class SampleViews
         return pane;
     }
 
-    internal static FlexLayout Pager<T>(PagedViewModel<T> model)
+    internal static FlexLayout Pager<T>()
     {
-        Button first = Action("First");
-        Button previous = Action("Previous");
-        Button next = Action("Next");
-        Button last = Action("Last");
-        first.Clicked += async (_, _) => await model.FirstAsync();
-        previous.Clicked += async (_, _) => await model.PreviousAsync();
-        next.Clicked += async (_, _) => await model.NextAsync();
-        last.Clicked += async (_, _) => await model.LastAsync();
+        Button first = BoundAction("First", nameof(PagedViewModel<T>.FirstCommand));
+        Button previous = BoundAction("Previous", nameof(PagedViewModel<T>.PreviousCommand));
+        Button next = BoundAction("Next", nameof(PagedViewModel<T>.NextCommand));
+        Button last = BoundAction("Last", nameof(PagedViewModel<T>.LastCommand));
         var page = new Label { VerticalTextAlignment = TextAlignment.Center };
-        page.SetBinding(Label.TextProperty, nameof(model.PageText));
+        page.SetBinding(Label.TextProperty, nameof(PagedViewModel<T>.PageText));
         var paging = new FlexLayout
         {
             Wrap = FlexWrap.Wrap, AlignItems = FlexAlignItems.Center,
@@ -64,14 +62,6 @@ internal static class SampleViews
             item.Margin = new Thickness(0, 2, 6, 2);
         }
 
-        void UpdateControls()
-        {
-            first.IsEnabled = previous.IsEnabled = !model.Busy && model.HasPrevious;
-            next.IsEnabled = last.IsEnabled = !model.Busy && model.HasNext;
-        }
-
-        model.PropertyChanged += (_, _) => UpdateControls();
-        UpdateControls();
         return paging;
     }
 }
