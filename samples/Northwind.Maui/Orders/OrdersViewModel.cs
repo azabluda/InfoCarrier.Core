@@ -61,7 +61,7 @@ internal sealed partial class OrdersViewModel(IDbContextFactory<NorthwindContext
     private bool CanLoadLines => !Busy && _context is not null && ShowLoadLines;
     private bool CanSave => !Busy && _context is not null && _pending > 0 && !HasInvalidQuantities;
 
-    public Task OpenAsync() => RunAsync(async token =>
+    public override Task OpenAsync() => RunAsync(async token =>
     {
         await LoadAsync(0, 0, false, token);
         await LoadOrderAsync(1, token);

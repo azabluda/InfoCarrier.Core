@@ -24,7 +24,7 @@ internal sealed partial class TransferViewModel(IDbContextFactory<NorthwindConte
     public string? CustomerId { get; private set; }
     public int? Stock { get; private set; }
 
-    public Task OpenAsync() => RunAsync(async token =>
+    public override Task OpenAsync() => RunAsync(async token =>
     {
         await using NorthwindContext context = await Contexts.CreateDbContextAsync(token);
         Customers = await context.Customers.OrderBy(c => c.CompanyName)

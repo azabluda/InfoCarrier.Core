@@ -7,12 +7,11 @@ using TableView = WinUI.TableView.TableView;
 
 namespace Northwind.Maui;
 
-internal sealed class OrdersTable(OrdersViewModel model) : ServerTable<OrderRow>(model);
+internal sealed class OrdersTable : ServerTable<OrderRow>;
 
 internal sealed class OrdersTableHandler : ServerTableHandler<OrdersTable, OrderRow>
 {
     private bool _updatingSelection;
-    private OrdersViewModel Model => (OrdersViewModel)VirtualView.Model;
     protected override string SortKeyPath => nameof(OrderRow.ServerSortKey);
 
     protected override TableView CreatePlatformView()
@@ -40,7 +39,7 @@ internal sealed class OrdersTableHandler : ServerTableHandler<OrdersTable, Order
     protected override void OnModelChanged(object? sender, PropertyChangedEventArgs args)
     {
         base.OnModelChanged(sender, args);
-        if (args.PropertyName == nameof(Model.OrderId))
+        if (args.PropertyName == nameof(OrdersViewModel.OrderId))
         {
             SyncSelection();
         }
@@ -63,13 +62,13 @@ internal sealed class OrdersTableHandler : ServerTableHandler<OrdersTable, Order
 
     private async void OnSelectionChanged(object sender, NativeSelectionChangedEventArgs args)
     {
-        if (_updatingSelection || args.AddedItems.FirstOrDefault() is not OrderRow row)
+        if (_updatingSelection || Model is not OrdersViewModel model || args.AddedItems.FirstOrDefault() is not OrderRow row)
         {
             return;
         }
 
-        await Model.SelectAsync(row.Id);
-        if (ReferenceEquals(PlatformView, sender))
+        await model.SelectAsync(row.Id);
+        if (ReferenceEquals(PlatformView, sender) && ReferenceEquals(Model, model))
         {
             SyncSelection();
         }
@@ -80,7 +79,9 @@ internal sealed class OrdersTableHandler : ServerTableHandler<OrdersTable, Order
         _updatingSelection = true;
         try
         {
-            PlatformView.SelectedItem = Model.Rows.FirstOrDefault(row => row.Id == Model.OrderId);
+            PlatformView.SelectedItem = Model is OrdersViewModel model
+                ? model.Rows.FirstOrDefault(row => row.Id == model.OrderId)
+                : null;
         }
         finally
         {

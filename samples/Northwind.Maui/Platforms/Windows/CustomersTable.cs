@@ -7,11 +7,10 @@ using TableView = WinUI.TableView.TableView;
 
 namespace Northwind.Maui;
 
-internal sealed class CustomersTable(CustomersViewModel model) : ServerTable<CustomerRow>(model);
+internal sealed class CustomersTable : ServerTable<CustomerRow>;
 
 internal sealed class CustomersTableHandler : ServerTableHandler<CustomersTable, CustomerRow>
 {
-    private CustomersViewModel Model => (CustomersViewModel)VirtualView.Model;
     protected override string SortKeyPath => nameof(CustomerRow.ServerSortKey);
 
     protected override TableView CreatePlatformView()
@@ -21,24 +20,31 @@ internal sealed class CustomersTableHandler : ServerTableHandler<CustomersTable,
         table.Columns.Add(Column("Company", nameof(CustomerRow.Company), 2.8, CustomersViewModel.CompanyColumn, canFilter: true));
         table.Columns.Add(Column("City", nameof(CustomerRow.City), 1.5, 2));
         table.Columns.Add(Column("Country", nameof(CustomerRow.Country), 1.25, CustomersViewModel.CountryColumn, canFilter: true));
-        table.FilterHandler = new CustomerFilterHandler(Model, table);
         return table;
     }
 
-    protected override void ConnectHandler(TableView platformView)
+    protected override void OnTableModelChanged()
     {
-        base.ConnectHandler(platformView);
-        platformView.CanFilterColumns = Model.Companies is not null;
+        base.OnTableModelChanged();
+        if (Model is CustomersViewModel model)
+        {
+            PlatformView.FilterHandler = new CustomerFilterHandler(model, PlatformView);
+        }
+
+        UpdateFilterAvailability();
     }
 
     protected override void OnModelChanged(object? sender, PropertyChangedEventArgs args)
     {
         base.OnModelChanged(sender, args);
-        if (args.PropertyName == nameof(Model.Companies))
+        if (args.PropertyName == nameof(CustomersViewModel.Companies))
         {
-            PlatformView.CanFilterColumns = Model.Companies is not null;
+            UpdateFilterAvailability();
         }
     }
+
+    private void UpdateFilterAvailability() =>
+        PlatformView.CanFilterColumns = Model is CustomersViewModel { Companies: not null };
 
     private sealed class CustomerFilterHandler(CustomersViewModel model, TableView table) : IColumnFilterHandler
     {

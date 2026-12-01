@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:local="clr-namespace:Northwind.Maui">
+    <Style x:Key="SamplePane" TargetType="Grid">
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="RowSpacing" Value="10" />
+        <Setter Property="RowDefinitions" Value="Auto,Auto,*,24" />
+    </Style>
+    <Style x:Key="PaneHeading" TargetType="Label">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+    <Style x:Key="PaneAction" TargetType="Button">
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+    <Style x:Key="PagerButton" TargetType="Button" BasedOn="{StaticResource PaneAction}">
+        <Setter Property="Margin" Value="0,2,6,2" />
+    </Style>
+
+    <ControlTemplate x:Key="PaneStatus" x:DataType="local:SampleViewModel">
+        <Grid ColumnDefinitions="18,*" ColumnSpacing="8">
+            <ActivityIndicator WidthRequest="18" HeightRequest="18" HorizontalOptions="Start"
+                               IsRunning="{Binding Busy}" />
+            <Label Grid.Column="1" LineBreakMode="TailTruncation" Text="{Binding Status}" />
+        </Grid>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Pager" x:DataType="local:IPagedViewModel">
+        <FlexLayout Wrap="Wrap" AlignItems="Center">
+            <Button Text="First" Style="{StaticResource PagerButton}" Command="{Binding FirstCommand}" />
+            <Button Text="Previous" Style="{StaticResource PagerButton}" Command="{Binding PreviousCommand}" />
+            <Label Text="{Binding PageText}" VerticalTextAlignment="Center" Margin="0,2,6,2" />
+            <Button Text="Next" Style="{StaticResource PagerButton}" Command="{Binding NextCommand}" />
+            <Button Text="Last" Style="{StaticResource PagerButton}" Command="{Binding LastCommand}" />
+        </FlexLayout>
+    </ControlTemplate>
+</ResourceDictionary>

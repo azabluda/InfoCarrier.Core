@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:local="clr-namespace:Northwind.Maui"
+                    xmlns:orders="clr-namespace:Northwind.Maui.Orders"
+                    xmlns:numeric="clr-namespace:Syncfusion.Maui.Toolkit.NumericUpDown;assembly=Syncfusion.Maui.Toolkit">
+    <DataTemplate x:Key="OrdersView" x:DataType="orders:OrdersViewModel">
+        <Grid Style="{StaticResource SamplePane}">
+            <Label Text="🧾 Order" Style="{StaticResource PaneHeading}" />
+            <Label Grid.Row="1" Text="Select an order, load related data on demand, and save quantity edits together." />
+            <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="16">
+                <Grid RowDefinitions="*,Auto" RowSpacing="8">
+                    <local:OrdersTable AutomationId="OrdersGrid" />
+                    <ContentView Grid.Row="1" ControlTemplate="{StaticResource Pager}" />
+                </Grid>
+                <ScrollView Grid.Column="1">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{Binding Heading}" FontSize="18" FontAttributes="Bold" VerticalTextAlignment="Center" />
+                        <Label Text="{Binding Summary}" />
+                        <Label Text="{Binding Customer}" />
+                        <Button Text="Load customer" Style="{StaticResource PaneAction}"
+                                Command="{Binding LoadCustomerCommand}" IsVisible="{Binding ShowLoadCustomer}" />
+                        <Button Text="Load lines" Style="{StaticResource PaneAction}"
+                                Command="{Binding LoadLinesCommand}" IsVisible="{Binding ShowLoadLines}" />
+                        <Label Text="Line quantities" FontSize="16" FontAttributes="Bold" VerticalTextAlignment="Center"
+                               IsVisible="{Binding HasLoadedLines}" />
+                        <Label Text="This order has no lines." IsVisible="{Binding HasNoLines}" />
+                        <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Lines}"
+                                             IsEnabled="{Binding CanEditQuantities}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="orders:OrderLine">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <Label Text="{Binding Product}" VerticalTextAlignment="Center" />
+                                        <numeric:SfNumericUpDown Grid.Column="1"
+                                                                 AutomationId="{Binding ProductId, StringFormat='Quantity{0}'}"
+                                                                 SemanticProperties.Description="{Binding ProductId, StringFormat='Quantity for product {0}'}"
+                                                                 Minimum="0" Maximum="2147483647" SmallChange="1"
+                                                                 MaximumNumberDecimalDigits="0" CustomFormat="0"
+                                                                 ValueChangeMode="OnKeyFocus" UpDownPlacementMode="InlineVertical"
+                                                                 WidthRequest="132" HeightRequest="38" Value="{Binding Value, Mode=TwoWay}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label Text="Enter a whole number from zero for each quantity." IsVisible="{Binding HasInvalidQuantities}" />
+                        <Button AutomationId="SaveOrder" Style="{StaticResource PaneAction}" Text="{Binding SaveText}"
+                                Command="{Binding SaveCommand}" IsVisible="{Binding ShowSave}" />
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Grid>
+            <ContentView Grid.Row="3" ControlTemplate="{StaticResource PaneStatus}" />
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

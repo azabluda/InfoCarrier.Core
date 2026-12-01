@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:local="clr-namespace:Northwind.Maui">
+    <DataTemplate x:Key="NorthwindWindow" x:DataType="local:NorthwindViewModel">
+        <Window Title="InfoCarrier.Core / Northwind" MinimumWidth="1000" MinimumHeight="600">
+            <Window.TitleBar>
+                <TitleBar Title="InfoCarrier.Core / Northwind" Icon="iconLogo.targetsize-32.png" />
+            </Window.TitleBar>
+            <Window.Page>
+                <ContentPage>
+                    <Grid ColumnDefinitions="138,*,315">
+                        <VerticalStackLayout Padding="12" Spacing="6" IsEnabled="{Binding CanNavigate}">
+                            <Button Text="👥 Customers" AutomationId="CustomersTab"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static local:NorthwindSection.Customers}" />
+                            <Button Text="🧾 Order" AutomationId="OrdersTab"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static local:NorthwindSection.Orders}" />
+                            <Button Text="🔄 Transfer" AutomationId="TransferTab"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static local:NorthwindSection.Transfer}" />
+                        </VerticalStackLayout>
+                        <Grid Grid.Column="1" BindableLayout.ItemsSource="{Binding Panes}">
+                            <BindableLayout.ItemTemplateSelector>
+                                <local:SectionTemplateSelector Customers="{StaticResource CustomersView}"
+                                                               Orders="{StaticResource OrdersView}"
+                                                               Transfer="{StaticResource TransferView}" />
+                            </BindableLayout.ItemTemplateSelector>
+                        </Grid>
+                        <ContentView Grid.Column="2" ControlTemplate="{StaticResource WireView}"
+                                     x:DataType="local:NorthwindViewModel" BindingContext="{Binding Wire}" />
+                    </Grid>
+                </ContentPage>
+            </Window.Page>
+        </Window>
+    </DataTemplate>
+</ResourceDictionary>

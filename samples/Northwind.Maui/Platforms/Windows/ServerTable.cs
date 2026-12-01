@@ -10,16 +10,13 @@ using TableView = WinUI.TableView.TableView;
 
 namespace Northwind.Maui;
 
-internal abstract class ServerTable<TRow>(PagedViewModel<TRow> model) : View
-{
-    internal PagedViewModel<TRow> Model { get; } = model;
-}
+internal abstract class ServerTable<TRow> : View;
 
 internal abstract class ServerTableHandler<TView, TRow>() : ViewHandler<TView, TableView>(ViewMapper)
     where TView : ServerTable<TRow>
 {
     private bool _sortQueued;
-    private PagedViewModel<TRow> Model => VirtualView.Model;
+    protected PagedViewModel<TRow>? Model { get; private set; }
     protected abstract string SortKeyPath { get; }
 
     protected override TableView CreatePlatformView() => new()
@@ -37,17 +34,41 @@ internal abstract class ServerTableHandler<TView, TRow>() : ViewHandler<TView, T
         base.ConnectHandler(platformView);
         platformView.Sorting += OnSorting;
         platformView.ClearSorting += OnClearSorting;
-        Model.PropertyChanged += OnModelChanged;
-        UpdateRows();
+        VirtualView.BindingContextChanged += OnTableBindingContextChanged;
+        OnTableBindingContextChanged(VirtualView, EventArgs.Empty);
     }
 
     protected override void DisconnectHandler(TableView platformView)
     {
-        Model.PropertyChanged -= OnModelChanged;
+        VirtualView.BindingContextChanged -= OnTableBindingContextChanged;
+        if (Model is { } model)
+        {
+            model.PropertyChanged -= OnModelChanged;
+            Model = null;
+        }
+
         platformView.Sorting -= OnSorting;
         platformView.ClearSorting -= OnClearSorting;
         base.DisconnectHandler(platformView);
     }
+
+    private void OnTableBindingContextChanged(object? sender, EventArgs args)
+    {
+        if (Model is { } previous)
+        {
+            previous.PropertyChanged -= OnModelChanged;
+        }
+
+        Model = VirtualView.BindingContext as PagedViewModel<TRow>;
+        if (Model is { } model)
+        {
+            model.PropertyChanged += OnModelChanged;
+        }
+
+        OnTableModelChanged();
+    }
+
+    protected virtual void OnTableModelChanged() => UpdateRows();
 
     protected TableViewTextColumn Column(string header, string property, double width, int index, bool canFilter = false) => new()
     {
@@ -61,21 +82,20 @@ internal abstract class ServerTableHandler<TView, TRow>() : ViewHandler<TView, T
 
     private void OnSorting(object? sender, TableViewSortingEventArgs args)
     {
-        if (Model.Busy || _sortQueued)
+        if (Model is not { Busy: false } model || _sortQueued)
         {
             args.Handled = true;
             return;
         }
 
         var table = (TableView)sender!;
-        PagedViewModel<TRow> model = Model;
         _sortQueued = table.DispatcherQueue.TryEnqueue(async () =>
         {
             _sortQueued = false;
             // The library supplies the new direction on the column after the event returns.
             SortDirection? direction = args.Column.SortDirection;
             await model.SortAsync(direction is null ? 0 : (int)args.Column.Tag, direction == SortDirection.Descending);
-            if (ReferenceEquals(PlatformView, table))
+            if (ReferenceEquals(PlatformView, table) && ReferenceEquals(Model, model))
             {
                 UpdateSortIndicators();
             }
@@ -91,9 +111,9 @@ internal abstract class ServerTableHandler<TView, TRow>() : ViewHandler<TView, T
         }
 
         args.Handled = true;
-        if (Model.SortColumn != 0 || Model.Descending)
+        if (Model is { } model && (model.SortColumn != 0 || model.Descending))
         {
-            await Model.SortAsync(0, false);
+            await model.SortAsync(0, false);
         }
     }
 
@@ -107,7 +127,7 @@ internal abstract class ServerTableHandler<TView, TRow>() : ViewHandler<TView, T
 
     protected virtual void UpdateRows()
     {
-        PlatformView.ItemsSource = Model.Rows;
+        PlatformView.ItemsSource = Model?.Rows;
         UpdateSortIndicators();
     }
 
@@ -115,8 +135,8 @@ internal abstract class ServerTableHandler<TView, TRow>() : ViewHandler<TView, T
     {
         foreach (TableViewColumn column in PlatformView.Columns)
         {
-            column.SortDirection = (int)column.Tag == Model.SortColumn
-                ? Model.Descending ? SortDirection.Descending : SortDirection.Ascending
+            column.SortDirection = Model is { } model && (int)column.Tag == model.SortColumn
+                ? model.Descending ? SortDirection.Descending : SortDirection.Ascending
                 : null;
         }
     }
