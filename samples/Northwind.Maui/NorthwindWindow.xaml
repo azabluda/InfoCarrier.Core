@@ -9,6 +9,16 @@
             </Window.TitleBar>
             <Window.Page>
                 <ContentPage>
+                    <ContentPage.Resources>
+                        <ResourceDictionary>
+                            <ResourceDictionary.MergedDictionaries>
+                                <ResourceDictionary Source="Customers/CustomersView.xaml" />
+                                <ResourceDictionary Source="Orders/OrdersView.xaml" />
+                                <ResourceDictionary Source="Transfer/TransferView.xaml" />
+                                <ResourceDictionary Source="Diagnostics/WireView.xaml" />
+                            </ResourceDictionary.MergedDictionaries>
+                        </ResourceDictionary>
+                    </ContentPage.Resources>
                     <Grid ColumnDefinitions="138,*,315">
                         <VerticalStackLayout Padding="12" Spacing="6" IsEnabled="{Binding CanNavigate}">
                             <Button Text="👥 Customers" AutomationId="CustomersTab"

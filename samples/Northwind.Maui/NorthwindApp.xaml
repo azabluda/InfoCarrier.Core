@@ -7,10 +7,6 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Common/PaneStyles.xaml" />
-                <ResourceDictionary Source="Customers/CustomersView.xaml" />
-                <ResourceDictionary Source="Orders/OrdersView.xaml" />
-                <ResourceDictionary Source="Transfer/TransferView.xaml" />
-                <ResourceDictionary Source="Diagnostics/WireView.xaml" />
                 <ResourceDictionary Source="NorthwindWindow.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
