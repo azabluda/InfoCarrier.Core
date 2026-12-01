@@ -9,11 +9,21 @@ namespace Northwind.Client.Wire;
 /// </summary>
 public sealed record WireEntry
 {
-    /// <summary>1-based, in the order the client issued them. Never reused.</summary>
+    /// <summary>1-based, in the order the log recorded them. Never reused.</summary>
     public required int Sequence { get; init; }
 
     /// <summary>Which of the nine operations this was.</summary>
     public required InfoCarrierOperation Operation { get; init; }
+
+    internal string OperationIcon => Operation switch
+    {
+        InfoCarrierOperation.Query => "🔍",
+        InfoCarrierOperation.SaveChanges => "💾",
+        InfoCarrierOperation.BeginTransaction => "🔓",
+        InfoCarrierOperation.CommitTransaction => "✔️",
+        InfoCarrierOperation.RollbackTransaction => "↩️",
+        _ => "📍",
+    };
 
     /// <summary>Size of the serialized request envelope, in bytes.</summary>
     public required int RequestBytes { get; init; }

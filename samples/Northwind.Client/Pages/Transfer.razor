@@ -8,9 +8,8 @@
 <h1>🔄 A transaction, and a failure that travels</h1>
 
 <p class="page-lede">
-    Two saves inside one <code>BeginTransactionAsync</code>: move an order to another customer, and
-    take one unit off a product's stock. Tick the box and the second save is given a customer id
-    that does not exist, so the <em>server's</em> database refuses it. Either way the panel shows
+    Move an order to another customer and take one unit off a product's stock in one transaction.
+    Tick the box to try a second save with a customer id that the database rejects. The panel shows
     the whole shape &mdash; <code>BeginTransaction</code>, <code>SaveChanges</code>, then
     <code>Commit</code> or <code>Rollback</code>.
 </p>
@@ -66,7 +65,7 @@ else if (_ok is { } ok)
             attempt, so they are the server's answer and not the local change tracker agreeing with
             itself. The exception below, when there is one, was raised on the server and rebuilt here
             from data in the response (wire-protocol W5) &mdash; a <code>SqliteException</code>
-            cannot be reconstructed by a browser that has never heard of SQLite, so it arrives as its
+            cannot be reconstructed by a client that has no SQLite provider, so it arrives as its
             nearest public base, carrying the message rather than losing it.
         </p>
     </div>

@@ -7,6 +7,9 @@
   <Folder Name="/samples/">
     <Project Path="samples/Northwind.Client/Northwind.Client.csproj" />
     <Project Path="samples/Northwind.Demo/Northwind.Demo.csproj" />
+    <Project Path="samples/Northwind.Maui/Northwind.Maui.csproj">
+      <Build Project="false" />
+    </Project>
     <Project Path="samples/Northwind.Server/Northwind.Server.csproj" />
     <Project Path="samples/Northwind.Shared/Northwind.Shared.csproj" />
   </Folder>

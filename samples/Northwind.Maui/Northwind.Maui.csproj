@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ApplicationTitle>Northwind</ApplicationTitle>
+    <ApplicationId>com.infocarrier.northwind</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="../../docs/assets/icon.png" BaseSize="128,128" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Syncfusion.Maui.Toolkit" />
+    <PackageReference Include="WinUI.TableView" />
+    <ProjectReference Include="../../src/InfoCarrier.Core/InfoCarrier.Core.csproj" />
+    <ProjectReference Include="../Northwind.Shared/Northwind.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- Both samples use the same InfoCarrier registration and transport inspection. -->
+  <ItemGroup>
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Compile Include="../Northwind.Client/SampleClientServices.cs" Link="SampleClientServices.cs" />
+    <Compile Include="../Northwind.Client/Wire/InspectingTransport.cs;../Northwind.Client/Wire/WireDecoder.cs;../Northwind.Client/Wire/WireEntry.cs;../Northwind.Client/Wire/WireLog.cs"
+             Link="Wire/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

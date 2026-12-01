@@ -14,13 +14,16 @@
 *@
 
 <div class="app-shell">
-    <header class="app-header">
-        <img class="app-logo" src="icon-64.png" alt="" />
-        <span class="app-mark">InfoCarrier<span class="app-mark-dim">.Core</span></span>
-        <span class="app-sep">/</span>
-        <span class="app-title">Northwind</span>
-        <span class="app-badge">🚫🗄️ this browser has no database</span>
-    </header>
+    @if (OperatingSystem.IsBrowser())
+    {
+        <header class="app-header">
+            <img class="app-logo" src="icon-64.png" alt="" />
+            <span class="app-mark">InfoCarrier<span class="app-mark-dim">.Core</span></span>
+            <span class="app-sep">/</span>
+            <span class="app-title">Northwind</span>
+            <span class="app-badge">🚫🗄️ this client has no database</span>
+        </header>
+    }
 
     <nav class="app-nav">
         <NavLink class="nav-item" href="" Match="NavLinkMatch.All">
@@ -42,7 +45,7 @@
     </main>
 
     @* Docked right, full height, its own scroll (spec §5.2). *@
-    <aside class="app-wire">
+    <aside class="app-wire" aria-label="Wire log">
         <WireInspector />
     </aside>
 </div>
