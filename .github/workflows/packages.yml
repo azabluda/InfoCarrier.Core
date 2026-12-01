@@ -1,4 +1,4 @@
-# Internal CI feed: pack every push and publish it to GitHub Packages.
+# Internal CI feed: publish successful Build & Test pushes to GitHub Packages.
 #
 # WHAT THIS IS FOR. A build of the current branch, installable, without waiting for a release.
 # MinVer gives each commit a unique ordered prerelease — 11.0.0-alpha.0.7 — so a consumer can
@@ -19,28 +19,12 @@
 name: Packages
 
 on:
-  push:
-    # Release lines publish here too, and that is the point of an internal feed: a hotfix should
-    # be installable BEFORE it is tagged, because a tag is irreversible on nuget.org and this is
-    # the last place a candidate can be tried. MinVer numbers them off the release tag, so
-    # `release/10.1` produces 10.1.1-alpha.0.N, which orders correctly against the 10.1.0 it
-    # patches and against `main`'s 10.2.0-alpha line.
-    branches: [main, 'release/**']
-    paths-ignore:
-      # A documentation change produces an identical assembly, so publishing a new version for one
-      # would be noise on the feed. The site has its own workflow.
-      - 'docs/**'
-      - 'website/**'
-      - '**/*.md'
-  workflow_dispatch:
+  # Retry failed publication from the original Build & Test run.
+  workflow_call:
 
 permissions:
   contents: read
   packages: write
-
-concurrency:
-  group: packages-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   publish:
@@ -66,6 +50,7 @@ jobs:
       # build would publish the same default version and overwrite the last one.
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Setup .NET
