@@ -41,6 +41,22 @@ env:
   CI: true
 
 jobs:
+  windows-maui:
+    name: Windows MAUI build
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Install MAUI workload
+        run: dotnet workload install maui-windows --version 11.0.100
+      - name: Build Windows sample
+        run: dotnet build samples/Northwind.Maui --configuration Release -p:TreatWarningsAsErrors=true
+
   # The documentation gates use the same .NET SDK as the repository build.
   #
   # `mkdocs build --strict` in docs.yml checks that a linked PAGE exists. It does NOT check the
