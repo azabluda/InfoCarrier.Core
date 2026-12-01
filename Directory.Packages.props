@@ -9,7 +9,7 @@
     <PackageVersion Include="SkiaSharp" Version="4.156.0" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.156.0" />
     <!-- Independent JSON Schema validation in the wire-description tests only. -->
-    <PackageVersion Include="JsonSchema.Net" Version="9.6.0" />
+    <PackageVersion Include="JsonSchema.Net" Version="9.7.1" />
 
     <!-- Server requires the matching client patch; DevServer bundles its own Server library. -->
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
