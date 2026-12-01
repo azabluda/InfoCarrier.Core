@@ -35,7 +35,7 @@ permissions:
 
 jobs:
   report:
-    name: Spec suite
+    name: Report / Test results
     runs-on: ubuntu-latest
 
     # Forks only. build.yml covers every other case, and letting both run would put two check runs
@@ -60,7 +60,7 @@ jobs:
         uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a  # v3.2.0
         with:
           artifact: test-results
-          name: Spec suite
+          name: Report / Test results
           path: '*.trx'
           reporter: dotnet-trx
           use-actions-summary: 'false'

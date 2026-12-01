@@ -42,7 +42,7 @@ env:
 
 jobs:
   windows-maui:
-    name: Windows MAUI build
+    name: Build / Windows MAUI
     if: github.event_name != 'workflow_dispatch'
     runs-on: windows-latest
     permissions:
@@ -68,7 +68,7 @@ jobs:
   # reads README.md, src/**/*.md and docs/**/*.md as well.
   docs-gates:
     if: github.event_name != 'workflow_dispatch'
-    name: Docs gates
+    name: Gate / Documentation
     runs-on: ubuntu-latest
 
     steps:
@@ -89,7 +89,7 @@ jobs:
   # Round-trip and smoke tests run once, within the functional worker below.
   fast-gate:
     if: github.event_name != 'workflow_dispatch'
-    name: Fast gate
+    name: Gate / Linux build and validation
     runs-on: ubuntu-latest
 
     steps:
@@ -187,7 +187,7 @@ jobs:
           - name: Firebird
             id: firebird
             filter: FullyQualifiedName~InfoCarrier.Core.FunctionalTests.Firebird.
-          - name: Shared functional
+          - name: Shared
             id: shared
             filter: >-
               FullyQualifiedName!~InfoCarrier.Core.FunctionalTests.InMemory.&FullyQualifiedName!~InfoCarrier.Core.FunctionalTests.Sqlite.&FullyQualifiedName!~InfoCarrier.Core.FunctionalTests.Firebird.
@@ -282,10 +282,10 @@ jobs:
           path: artifacts/test-results
           if-no-files-found: error
 
-  # Keep the required check name. Failed, cancelled, or skipped workers must fail this aggregate.
+  # Failed, cancelled, or skipped workers must fail this required check.
   # SuiteSummary and the existing reports combine the results after all workers finish.
   spec-tests:
-    name: Spec tests
+    name: Gate / Combined test results
     runs-on: ubuntu-latest
     needs: [functional-tests, cosmos-tests]
     if: always() && github.event_name != 'workflow_dispatch'
@@ -347,7 +347,7 @@ jobs:
 
       # Renders the TRX as a browsable report, so the counts and the failing tests are visible on
       # the pull request without downloading the artifact. It creates a check run named
-      # `Spec suite`; its title carries the three counters.
+      # `Report / Test results`; its title carries the three counters.
       #
       # THE TEST STEPS ARE THE GATE. This step reports and never gates, and `fail-on-error: false`
       # keeps its check run green whatever it finds, so there is one verdict and not two.
@@ -362,7 +362,7 @@ jobs:
       # `continue-on-error` stays, for the other reason: a 403, a missing artifact or a bad parse
       # is a reporting problem, and a reporting problem must not fail a build whose tests ran.
       #
-      # `Spec suite` MUST NOT be added to branch protection's required checks. It is now green
+      # `Report / Test results` MUST NOT be added to branch protection's required checks. It is now green
       # unconditionally, so requiring it would require nothing at all.
       #
       # `list-suites` and `list-tests` are not optional at this size. A check run's output is capped
@@ -387,7 +387,7 @@ jobs:
         continue-on-error: true
         uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a  # v3.2.0
         with:
-          name: Spec suite
+          name: Report / Test results
           path: artifacts/test-results/*.trx
           reporter: dotnet-trx
           use-actions-summary: 'false'
@@ -400,7 +400,7 @@ jobs:
           # at 50 and rejects the call with `No more than 50 items are allowed; 51 were supplied`.
           #
           # The check run is created before that call and completed by it, so the rejection leaves
-          # `Spec suite` `in_progress` FOREVER: a permanently yellow row that no later run can finish,
+          # `Report / Test results` `in_progress` FOREVER: a permanently yellow row that no later run can finish,
           # because a check run belongs to one commit. `continue-on-error` below hides it, which is why
           # the job (then `Spec ratchet`) still reported pass while the report it produces had silently stopped
           # existing.
@@ -492,7 +492,7 @@ jobs:
 
   # Report the coverage captured by the existing test jobs; do not rerun the suites.
   coverage:
-    name: Coverage report
+    name: Report / Coverage
     runs-on: ubuntu-latest
     needs: [functional-tests, cosmos-tests, fast-gate]
     # Keep the previous Coverage workflow's main-branch and pull-request scope.
