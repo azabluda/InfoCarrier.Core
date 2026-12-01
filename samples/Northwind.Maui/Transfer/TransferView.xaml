@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:transfer="clr-namespace:Northwind.Maui.Transfer">
+    <DataTemplate x:Key="TransferView" x:DataType="transfer:TransferViewModel">
+        <Grid Style="{StaticResource SamplePane}">
+            <Label Text="🔄 Transfer" Style="{StaticResource PaneHeading}" />
+            <Label Grid.Row="1" Text="Move order 1 and reduce stock in one transaction." />
+            <ScrollView Grid.Row="2">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Move order 1 to" />
+                    <Picker Title="Choose a customer" AutomationId="TransferCustomer"
+                            ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+                            IsEnabled="{Binding CanEditTransfer}">
+                        <Picker.ItemDisplayBinding>
+                            <Binding Path="Company" x:DataType="transfer:CustomerOption" />
+                        </Picker.ItemDisplayBinding>
+                    </Picker>
+                    <HorizontalStackLayout Spacing="6">
+                        <CheckBox AutomationId="ForceTransferFailure" SemanticProperties.Description="Force a failure part-way"
+                                  IsChecked="{Binding ForceFailure, Mode=TwoWay}" IsEnabled="{Binding CanEditTransfer}" />
+                        <Label Text="Force a failure part-way" VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                    <Button Text="Transfer order" Style="{StaticResource PaneAction}" Command="{Binding TransferCommand}" />
+                    <Label Text="Stored values" FontSize="18" FontAttributes="Bold" VerticalTextAlignment="Center" />
+                    <Label Text="{Binding CustomerId, StringFormat='Order 1 customer: {0}'}" />
+                    <Label Text="{Binding Stock, StringFormat='Chai units in stock: {0}'}" />
+                </VerticalStackLayout>
+            </ScrollView>
+            <ContentView Grid.Row="3" ControlTemplate="{StaticResource PaneStatus}" />
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

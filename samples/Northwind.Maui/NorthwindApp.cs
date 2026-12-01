@@ -7,7 +7,7 @@ using Syncfusion.Maui.Toolkit.Themes;
 
 namespace Northwind.Maui;
 
-internal sealed class NorthwindApp : Application
+internal sealed partial class NorthwindApp : Application
 {
     private readonly IDbContextFactory<NorthwindContext> _contexts;
     private readonly WireLog _wire;
@@ -15,6 +15,7 @@ internal sealed class NorthwindApp : Application
 
     public NorthwindApp(IDbContextFactory<NorthwindContext> contexts, WireLog wire)
     {
+        InitializeComponent();
         _contexts = contexts;
         _wire = wire;
         Resources.MergedDictionaries.Add(_toolkitTheme);
@@ -24,21 +25,13 @@ internal sealed class NorthwindApp : Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         ApplyToolkitTheme(RequestedTheme);
-        var page = new NorthwindPage(_contexts, _wire);
-        var titleBar = new TitleBar
-        {
-            Title = "InfoCarrier.Core / Northwind",
-            Icon = "iconLogo.targetsize-32.png",
-        };
-        var window = new Window(page)
-        {
-            Title = titleBar.Title,
-            TitleBar = titleBar,
-            MinimumWidth = 1000,
-            MinimumHeight = 600,
-        };
+        var template = (DataTemplate)Resources["NorthwindWindow"];
+        var window = (Window)template.CreateContent();
+        var model = new NorthwindViewModel(_contexts, _wire, window.Dispatcher);
+        window.Page!.BindingContext = model;
+        window.Page.Loaded += async (_, _) => await model.NavigateAsync(NorthwindSection.Customers);
         WinUI.WindowAppearance.Attach(window);
-        window.Destroying += async (_, _) => await page.CloseAsync();
+        window.Destroying += async (_, _) => await model.DisposeAsync();
         return window;
     }
 

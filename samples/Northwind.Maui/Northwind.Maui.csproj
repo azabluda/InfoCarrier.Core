@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
+    <!-- MAUI generates public types for standalone XAML dictionaries. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <ApplicationTitle>Northwind</ApplicationTitle>
     <ApplicationId>com.infocarrier.northwind</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:local="clr-namespace:Northwind.Maui"
+                    xmlns:customers="clr-namespace:Northwind.Maui.Customers">
+    <DataTemplate x:Key="CustomersView" x:DataType="customers:CustomersViewModel">
+        <Grid Style="{StaticResource SamplePane}">
+            <Label Text="👥 Customers" Style="{StaticResource PaneHeading}" />
+            <Label Grid.Row="1" Text="Sort by a header or filter by company or country. The server returns one page at a time." />
+            <Grid Grid.Row="2" RowDefinitions="*,Auto" RowSpacing="8">
+                <local:CustomersTable AutomationId="CustomersGrid" />
+                <ContentView Grid.Row="1" ControlTemplate="{StaticResource Pager}" />
+            </Grid>
+            <ContentView Grid.Row="3" ControlTemplate="{StaticResource PaneStatus}" />
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

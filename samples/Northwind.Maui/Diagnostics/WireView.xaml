@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:diagnostics="clr-namespace:Northwind.Maui.Diagnostics"
+                    xmlns:expander="clr-namespace:Syncfusion.Maui.Toolkit.Expander;assembly=Syncfusion.Maui.Toolkit">
+    <ControlTemplate x:Key="WireDetails" x:DataType="diagnostics:WireLogItem">
+        <VerticalStackLayout Spacing="6" Padding="8">
+            <Label Text="{Binding ByteCounts}" />
+            <Label Text="{Binding Entry.Fault}" IsVisible="{Binding HasFault}" />
+            <Label Text="Request" FontAttributes="Bold" />
+            <Editor Text="{Binding Entry.RequestPayload, Mode=OneWay}"
+                    SemanticProperties.Description="Request payload"
+                    IsReadOnly="True" FontFamily="Consolas" HeightRequest="132" />
+            <Label Text="Response" FontAttributes="Bold" IsVisible="{Binding HasResponse}" />
+            <Editor Text="{Binding Entry.ResponsePayload, Mode=OneWay}" IsVisible="{Binding HasResponse}"
+                    SemanticProperties.Description="Response payload"
+                    IsReadOnly="True" FontFamily="Consolas" HeightRequest="132" />
+        </VerticalStackLayout>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="WireView" x:DataType="diagnostics:WireLogViewModel">
+        <Grid Padding="12" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="📡 Wire log" FontSize="18" FontAttributes="Bold" VerticalTextAlignment="Center" />
+                <Button Grid.Column="1" Text="Clear log" HorizontalOptions="Start" Command="{Binding ClearCommand}" />
+            </Grid>
+            <Label Grid.Row="1" Text="{Binding CountText}" />
+            <ScrollView Grid.Row="2">
+                <VerticalStackLayout>
+                    <Label Text="No requests to display." IsVisible="{Binding IsEmpty}" />
+                    <VerticalStackLayout Spacing="4" AutomationId="WireList"
+                                         BindableLayout.ItemsSource="{Binding Entries}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="diagnostics:WireLogItem">
+                                <expander:SfExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" AnimationEasing="None">
+                                    <expander:SfExpander.Header>
+                                        <Grid Padding="6" ColumnSpacing="6" ColumnDefinitions="Auto,*,Auto"
+                                              SemanticProperties.Description="{Binding Description}">
+                                            <Label Text="{Binding Entry.Sequence, StringFormat='#{0}'}" VerticalTextAlignment="Center" />
+                                            <Label Grid.Column="1" Text="{Binding Operation}" VerticalTextAlignment="Center" />
+                                            <Label Grid.Column="2" Text="{Binding Duration}" VerticalTextAlignment="Center" />
+                                        </Grid>
+                                    </expander:SfExpander.Header>
+                                    <expander:SfExpander.Content>
+                                        <ContentView>
+                                            <ContentView.Triggers>
+                                                <DataTrigger TargetType="ContentView" Binding="{Binding HasBeenExpanded}" Value="True">
+                                                    <Setter Property="ControlTemplate" Value="{StaticResource WireDetails}" />
+                                                </DataTrigger>
+                                            </ContentView.Triggers>
+                                        </ContentView>
+                                    </expander:SfExpander.Content>
+                                </expander:SfExpander>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </ControlTemplate>
+</ResourceDictionary>

@@ -30,6 +30,8 @@ internal abstract class SampleViewModel(IDbContextFactory<NorthwindContext> cont
 
     public string? Status { get => _status; protected set => SetProperty(ref _status, value); }
 
+    public abstract Task OpenAsync();
+
     protected virtual void OnBusyChanged() { }
 
     protected Task RunAsync(Func<CancellationToken, Task> action)
@@ -77,7 +79,16 @@ internal abstract class SampleViewModel(IDbContextFactory<NorthwindContext> cont
     protected virtual ValueTask ReleaseAsync() => ValueTask.CompletedTask;
 }
 
-internal abstract partial class PagedViewModel<T>(IDbContextFactory<NorthwindContext> contexts) : SampleViewModel(contexts)
+internal interface IPagedViewModel
+{
+    string PageText { get; }
+    IAsyncRelayCommand FirstCommand { get; }
+    IAsyncRelayCommand PreviousCommand { get; }
+    IAsyncRelayCommand NextCommand { get; }
+    IAsyncRelayCommand LastCommand { get; }
+}
+
+internal abstract partial class PagedViewModel<T>(IDbContextFactory<NorthwindContext> contexts) : SampleViewModel(contexts), IPagedViewModel
 {
     protected const int PageSize = 12;
     private int _page;

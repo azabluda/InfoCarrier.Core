@@ -23,7 +23,7 @@ internal sealed class CustomersViewModel(IDbContextFactory<NorthwindContext> con
     internal string?[]? CompanyFilter { get; private set; }
     internal string?[]? CountryFilter { get; private set; }
 
-    public Task OpenAsync() => RunAsync(async token =>
+    public override Task OpenAsync() => RunAsync(async token =>
     {
         await LoadAsync(0, 0, false, token);
         await using NorthwindContext context = await Contexts.CreateDbContextAsync(token);
