@@ -169,11 +169,28 @@ jobs:
       - name: Trim ratchet (Blazor publish)
         run: dotnet run --file eng/TrimRatchet.cs --
 
-  # Independent runners keep the functional workload and Cosmos emulator from competing.
+  # Keep the existing project and partition its test namespaces across runners.
   functional-tests:
     if: github.event_name != 'workflow_dispatch'
-    name: Functional tests
+    name: Tests / ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: InMemory
+            id: inmemory
+            filter: FullyQualifiedName~InfoCarrier.Core.FunctionalTests.InMemory.
+          - name: SQLite
+            id: sqlite
+            filter: FullyQualifiedName~InfoCarrier.Core.FunctionalTests.Sqlite.
+          - name: Firebird
+            id: firebird
+            filter: FullyQualifiedName~InfoCarrier.Core.FunctionalTests.Firebird.
+          - name: Shared functional
+            id: shared
+            filter: >-
+              FullyQualifiedName!~InfoCarrier.Core.FunctionalTests.InMemory.&FullyQualifiedName!~InfoCarrier.Core.FunctionalTests.Sqlite.&FullyQualifiedName!~InfoCarrier.Core.FunctionalTests.Firebird.
     permissions:
       contents: read
     steps:
@@ -188,31 +205,37 @@ jobs:
         run: dotnet restore ${{ env.TEST_PROJECT }}
       - name: Build
         run: dotnet build ${{ env.TEST_PROJECT }} --no-restore --configuration Release -p:TreatWarningsAsErrors=true
-      - name: Test (full suite, Tiers A-C)
+      - name: Run tests
         timeout-minutes: 90
         env:
-          INFOCARRIER_OVERRIDE_REASONS: ${{ github.workspace }}/artifacts/test-results
+          TEST_FILTER: ${{ matrix.filter }}
+          RESULT_FILE: ${{ matrix.id }}.trx
+          # The assembly-wide override audit runs in the shared shard.
+          INFOCARRIER_OVERRIDE_REASONS: ${{ matrix.id == 'shared' && format('{0}/artifacts/test-results', github.workspace) || '' }}
         run: >
           dotnet test ${{ env.TEST_PROJECT }} --no-build --configuration Release
+          --filter "$TEST_FILTER"
           --collect:"XPlat Code Coverage" --settings eng/coverage.runsettings
-          --logger "trx;LogFileName=results.trx" --results-directory artifacts/test-results
+          --logger "trx;LogFileName=$RESULT_FILE" --results-directory artifacts/test-results
       - name: Upload functional coverage
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-raw-functional
+          name: coverage-raw-functional-${{ matrix.id }}
+          overwrite: true
           path: artifacts/test-results/*/coverage.cobertura.xml
           if-no-files-found: error
       - name: Upload functional results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: spec-functional-results
+          name: spec-functional-${{ matrix.id }}-results
+          overwrite: true
           path: artifacts/test-results
           if-no-files-found: error
 
   cosmos-tests:
-    name: Cosmos tests
+    name: Tests / Cosmos
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -260,7 +283,7 @@ jobs:
           if-no-files-found: error
 
   # Keep the required check name. Failed, cancelled, or skipped workers must fail this aggregate.
-  # SuiteSummary and the existing reports combine both result sets after the workers finish.
+  # SuiteSummary and the existing reports combine the results after all workers finish.
   spec-tests:
     name: Spec tests
     runs-on: ubuntu-latest
@@ -301,7 +324,10 @@ jobs:
         if: always()
         run: >
           dotnet run --file eng/SuiteSummary.cs --
-          artifacts/test-results/results.trx
+          artifacts/test-results/inmemory.trx
+          artifacts/test-results/sqlite.trx
+          artifacts/test-results/firebird.trx
+          artifacts/test-results/shared.trx
           artifacts/test-results/cosmos.trx
 
       - name: Require successful test jobs
