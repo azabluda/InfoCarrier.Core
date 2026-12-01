@@ -89,7 +89,29 @@ internal static class SampleViews
         sort.SelectedIndexChanged += SortChanged;
         direction.SelectedIndexChanged += SortChanged;
         var sorting = new HorizontalStackLayout { Spacing = 8, Children = { sort, direction } };
+        model.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(model.Busy))
+            {
+                sorting.IsEnabled = !model.Busy;
+            }
+        };
+        list.EmptyView = new Label { Text = "No rows to display.", Margin = 8 };
+        list.SetBinding(ItemsView.ItemsSourceProperty, nameof(model.Rows));
+        var layout = new Grid
+        {
+            RowSpacing = 4,
+            RowDefinitions = { new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) },
+        };
+        layout.Add(sorting);
+        layout.Add(TableRow(widths, columns), 0, 1);
+        layout.Add(list, 0, 2);
+        layout.Add(Pager(model), 0, 3);
+        return layout;
+    }
 
+    internal static FlexLayout Pager<T>(PagedViewModel<T> model)
+    {
         Button first = Action("First");
         Button previous = Action("Previous");
         Button next = Action("Next");
@@ -112,24 +134,12 @@ internal static class SampleViews
 
         void UpdateControls()
         {
-            sorting.IsEnabled = !model.Busy;
             first.IsEnabled = previous.IsEnabled = !model.Busy && model.HasPrevious;
             next.IsEnabled = last.IsEnabled = !model.Busy && model.HasNext;
         }
 
         model.PropertyChanged += (_, _) => UpdateControls();
         UpdateControls();
-        list.EmptyView = new Label { Text = "No rows to display.", Margin = 8 };
-        list.SetBinding(ItemsView.ItemsSourceProperty, nameof(model.Rows));
-        var layout = new Grid
-        {
-            RowSpacing = 4,
-            RowDefinitions = { new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) },
-        };
-        layout.Add(sorting);
-        layout.Add(TableRow(widths, columns), 0, 1);
-        layout.Add(list, 0, 2);
-        layout.Add(paging, 0, 3);
-        return layout;
+        return paging;
     }
 }

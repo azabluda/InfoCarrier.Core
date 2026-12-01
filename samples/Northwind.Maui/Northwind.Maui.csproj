@@ -17,6 +17,7 @@
     <MauiIcon Include="../../docs/assets/icon.png" BaseSize="128,128" />
     <PackageReference Include="Microsoft.Maui.Controls" />
     <PackageReference Include="Syncfusion.Maui.Toolkit" />
+    <PackageReference Include="WinUI.TableView" />
     <ProjectReference Include="../../src/InfoCarrier.Core/InfoCarrier.Core.csproj" />
     <ProjectReference Include="../Northwind.Shared/Northwind.Shared.csproj" />
   </ItemGroup>
