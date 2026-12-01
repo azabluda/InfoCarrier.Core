@@ -9,42 +9,13 @@ internal sealed class OrdersView : ContentView
 {
     internal OrdersView(OrdersViewModel model)
     {
-        double[] widths = [1, 2.4, 1.65];
-        var list = new CollectionView
+        var master = new Grid
         {
-            AutomationId = "OrdersList",
-            SelectionMode = SelectionMode.Single,
-            ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Vertical),
-            ItemTemplate = new DataTemplate(() => SampleViews.TableRow(widths, null,
-                new Binding(nameof(OrderRow.Id)), new Binding(nameof(OrderRow.Company)),
-                new Binding(nameof(OrderRow.Placed), stringFormat: "{0:yyyy-MM-dd}"))),
+            RowSpacing = 8,
+            RowDefinitions = { new(GridLength.Star), new(GridLength.Auto) },
         };
-
-        bool synchronizing = false;
-        void SyncSelection()
-        {
-            synchronizing = true;
-            list.SelectedItem = model.Rows.FirstOrDefault(row => row.Id == model.OrderId);
-            synchronizing = false;
-        }
-
-        list.SelectionChanged += async (_, args) =>
-        {
-            if (!synchronizing && args.CurrentSelection.FirstOrDefault() is OrderRow row)
-            {
-                await model.SelectAsync(row.Id);
-                SyncSelection();
-            }
-        };
-        model.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName is nameof(model.OrderId) or nameof(model.Rows))
-            {
-                SyncSelection();
-            }
-        };
-
-        Grid master = SampleViews.PagedList(model, list, ["Order", "Customer", "Placed"], widths);
+        master.Add(new OrdersTable(model) { AutomationId = "OrdersGrid" });
+        master.Add(SampleViews.Pager(model), 0, 1);
         ScrollView detail = CreateDetail(model);
         var columns = new Grid
         {

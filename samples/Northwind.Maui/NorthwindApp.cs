@@ -25,9 +25,15 @@ internal sealed class NorthwindApp : Application
     {
         ApplyToolkitTheme(RequestedTheme);
         var page = new NorthwindPage(_contexts, _wire);
-        var window = new Window(page)
+        var titleBar = new TitleBar
         {
             Title = "InfoCarrier.Core / Northwind",
+            Icon = "iconLogo.targetsize-32.png",
+        };
+        var window = new Window(page)
+        {
+            Title = titleBar.Title,
+            TitleBar = titleBar,
             MinimumWidth = 1000,
             MinimumHeight = 600,
         };

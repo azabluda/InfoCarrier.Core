@@ -11,7 +11,11 @@ internal static class MauiProgram
     {
         MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<NorthwindApp>().ConfigureSyncfusionToolkit();
-        builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<CustomersTable, CustomersTableHandler>());
+        builder.ConfigureMauiHandlers(handlers =>
+        {
+            handlers.AddHandler<CustomersTable, CustomersTableHandler>();
+            handlers.AddHandler<OrdersTable, OrdersTableHandler>();
+        });
         string server = Environment.GetEnvironmentVariable("NORTHWIND_SERVER_URL") ?? "http://localhost:5199";
         builder.Services.AddSingleton(_ => new HttpClient
         {

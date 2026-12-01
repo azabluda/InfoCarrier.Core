@@ -1,14 +1,17 @@
 // Licensed under the MIT license. See license.txt file in the project root for license information.
 
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Northwind.Shared;
 using Northwind.Shared.Model;
 
 namespace Northwind.Maui;
 
-internal sealed record OrderRow(int Id, string Company, DateTime Placed)
+[WinRT.GeneratedBindableCustomProperty]
+internal sealed partial record OrderRow(int Id, string Company, DateTime Placed)
 {
-    public override string ToString() => $"Order {Id}, {Company}, {Placed:yyyy-MM-dd}";
+    public string PlacedDate => Placed.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    public int ServerSortKey => 0;
 }
 
 internal sealed class OrderLine : ViewModel
