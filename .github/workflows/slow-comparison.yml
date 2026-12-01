@@ -39,7 +39,7 @@ jobs:
     if: >
       (github.event_name == 'workflow_dispatch' && inputs.suite != 'cosmos') ||
       (github.event_name == 'pull_request' && !github.event.pull_request.draft)
-    name: Slow ${{ matrix.store }} comparison
+    name: Comparison / ${{ matrix.store == 'Sqlite' && 'SQLite' || matrix.store }}
     runs-on: windows-latest
     timeout-minutes: 180
     defaults:
@@ -145,7 +145,7 @@ jobs:
           if-no-files-found: warn
 
   cosmos:
-    name: Slow Cosmos query comparison
+    name: Comparison / Cosmos queries
     if: >
       (github.event_name == 'workflow_dispatch' && (inputs.suite == 'cosmos' || inputs.suite == 'all')) ||
       (github.event_name == 'pull_request' && !github.event.pull_request.draft)
