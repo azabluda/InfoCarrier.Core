@@ -16,7 +16,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.0" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.20" />
     <PackageVersion Include="Syncfusion.Maui.Toolkit" Version="1.0.12" />
     <PackageVersion Include="WinUI.TableView" Version="1.5.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
@@ -63,7 +63,7 @@
     <PackageVersion Include="FirebirdDb.Embedded.V5.NativeAssets.Linux.X64" Version="3.0.6" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
     <!-- Keep repository transitive dependencies on .NET 11. Packable projects disable transitive pinning. -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.0" />
     <!-- Cryptography dependencies used by specification and design tooling. -->
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.0" />
